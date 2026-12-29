@@ -12,20 +12,21 @@
 <meta name="apple-mobile-web-app-title" content="مصروفاتي">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-:root{--c:#0a7a2f}
-body{font-family:-apple-system,sans-serif;margin:0;background:#f4f4f4;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+:root{--c:#0a7a2f;--bg:#f4f4f4;--card:#fff;--tx:#111;--line:#ccc;--gain:#0a7a2f;--loss:#b00020}
+[data-mode=dark]{--bg:#121212;--card:#1e1e1e;--tx:#eee;--line:#444;--gain:#4cd964;--loss:#ff6b6b;color-scheme:dark}
+body{font-family:-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header,section{padding:12px;max-width:760px;margin:auto}
-nav button{padding:8px 12px;margin:2px;border:1px solid var(--c);background:#fff;border-radius:6px}
+input,select,button,textarea{padding:8px;margin:3px;font-size:16px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:6px}
+nav button{border:1px solid var(--c)}
 nav button.on{background:var(--c);color:#fff}
-input,select,button,textarea{padding:8px;margin:3px;font-size:16px}
-.card{background:#fff;border-radius:8px;padding:10px;margin:8px 0;border-top:3px solid var(--c)}
+.card{background:var(--card);border-radius:8px;padding:10px;margin:8px 0;border-top:3px solid var(--c)}
 .big{font-size:20px}
-.gain{color:#0a7a2f}.loss{color:#b00020}
+.gain{color:var(--gain)}.loss{color:var(--loss)}
 textarea{width:95%;height:90px}
 .wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
 th{background:var(--c);color:#fff;padding:6px;white-space:nowrap}
-td{padding:6px;border-bottom:1px solid #ddd;white-space:nowrap;text-align:center}
+td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:center}
 </style>
 </head>
 <body>
@@ -51,7 +52,9 @@ lists:"تعديل القوائم",listCats:"تصنيفات المصروفات",l
 color:"اللون",c_green:"أخضر",c_blue:"أزرق",c_purple:"بنفسجي",c_orange:"برتقالي",c_red:"أحمر",c_dark:"رمادي غامق",
 pw:"كلمة السر",pwSet:"تعيين كلمة سر",pwChange:"تغيير كلمة السر",pwRemove:"إزالة كلمة السر",pwNew:"اكتب كلمة السر الجديدة",pwEnter:"اكتب كلمة السر",unlock:"فتح",pwWrong:"كلمة السر غلط",pwOn:"كلمة السر مفعّلة",pwOff:"مفيش كلمة سر",pwWarn:"لو نسيتها مفيش طريقة لاسترجاعها. خد نسخة احتياطية.",
 backup:"النسخة الاحتياطية",export:"عرض النسخة الاحتياطية",import:"استرجاع من النص",bkHint:"انسخ النص واحفظه. للاسترجاع الصقه هنا واضغط استرجاع.",
-invalid:"نص غير صحيح"},
+invalid:"نص غير صحيح",
+mode:"المظهر",light:"فاتح",dark:"داكن",month:"الشهر",year:"السنة",allM:"كل الشهور",allY:"كل السنين",
+rangeTitle:"حساب مدة محددة",from:"من",to:"إلى",cat:"التصنيف",allCats:"الكل",count:"عدد العمليات"},
 en:{home:"Home",inc:"Income",exp:"Expenses",sav:"Savings",gold:"Gold",set:"Settings",
 amount:"Amount",add:"Add",date:"Date",note:"Note",del:"Delete",edit:"Edit",confirmDel:"Delete this?",
 name:"Enter the name",nameAr:"Name in Arabic",nameEn:"Name in English",nameUk:"Name in Ukrainian",newkarat:"New karat",
@@ -66,7 +69,9 @@ lists:"Edit lists",listCats:"Expense categories",listIncs:"Income sources",listS
 color:"Color",c_green:"Green",c_blue:"Blue",c_purple:"Purple",c_orange:"Orange",c_red:"Red",c_dark:"Dark grey",
 pw:"Password",pwSet:"Set password",pwChange:"Change password",pwRemove:"Remove password",pwNew:"Enter the new password",pwEnter:"Enter password",unlock:"Unlock",pwWrong:"Wrong password",pwOn:"Password is on",pwOff:"No password",pwWarn:"If you forget it, it cannot be recovered. Keep a backup.",
 backup:"Backup",export:"Show backup text",import:"Restore from text",bkHint:"Copy the text and keep it. To restore, paste it here and press Restore.",
-invalid:"Invalid text"},
+invalid:"Invalid text",
+mode:"Appearance",light:"Light",dark:"Dark",month:"Month",year:"Year",allM:"All months",allY:"All years",
+rangeTitle:"Custom period total",from:"From",to:"To",cat:"Category",allCats:"All",count:"Entries"},
 uk:{home:"Головна",inc:"Доходи",exp:"Витрати",sav:"Заощадження",gold:"Золото",set:"Налаштування",
 amount:"Сума",add:"Додати",date:"Дата",note:"Примітка",del:"Видалити",edit:"Змінити",confirmDel:"Видалити?",
 name:"Введіть назву",nameAr:"Назва арабською",nameEn:"Назва англійською",nameUk:"Назва українською",newkarat:"Нова проба",
@@ -81,7 +86,9 @@ lists:"Редагувати списки",listCats:"Категорії витр�
 color:"Колір",c_green:"Зелений",c_blue:"Синій",c_purple:"Фіолетовий",c_orange:"Помаранчевий",c_red:"Червоний",c_dark:"Темно-сірий",
 pw:"Пароль",pwSet:"Встановити пароль",pwChange:"Змінити пароль",pwRemove:"Видалити пароль",pwNew:"Введіть новий пароль",pwEnter:"Введіть пароль",unlock:"Відкрити",pwWrong:"Невірний пароль",pwOn:"Пароль увімкнено",pwOff:"Пароля немає",pwWarn:"Якщо забудете, відновити не вдасться. Збережіть резервну копію.",
 backup:"Резервна копія",export:"Показати текст копії",import:"Відновити з тексту",bkHint:"Скопіюйте текст і збережіть його. Щоб відновити, вставте його сюди й натисніть «Відновити».",
-invalid:"Невірний текст"}};
+invalid:"Невірний текст",
+mode:"Вигляд",light:"Світлий",dark:"Темний",month:"Місяць",year:"Рік",allM:"Усі місяці",allY:"Усі роки",
+rangeTitle:"Підсумок за період",from:"Від",to:"До",cat:"Категорія",allCats:"Усі",count:"Записів"}};
 
 const DEF={
 cats:[["مشتريات غذائية","Groceries","Продукти"],["أكل من بره","Eating out","Кафе та ресторани"],["ملابس","Clothes","Одяг"],["أدوية","Medicine","Ліки"],["مستلزمات منزلية","Household","Товари для дому"],["مستلزمات طبية","Medical supplies","Медичні товари"],["ترفيه","Entertainment","Розваги"],["فواتير","Bills","Рахунки"]],
@@ -99,7 +106,7 @@ function norm(v,key){
   return f?{ar:f[0],en:f[1],uk:f[2]}:{ar:v,en:v,uk:v}}
 
 let D=JSON.parse(localStorage.getItem("d")||"null")||{lang:"ar"};
-D.lang=D.lang||"ar";D.color=D.color||"green";D.gcur=D.gcur||"EGP";D.now=D.now||{};
+D.lang=D.lang||"ar";D.color=D.color||"green";D.mode=D.mode||"light";D.gcur=D.gcur||"EGP";D.now=D.now||{};
 ["cats","incs","stypes","kinds"].forEach(k=>{D[k]=D[k]?D[k].map(v=>norm(v,k)):mk(DEF[k])});
 D.karats=D.karats||[24,21,18];
 ["inc","exp","sav","gold"].forEach(k=>D[k]=D[k]||[]);
@@ -110,6 +117,10 @@ D.gold.forEach(x=>{
   if(typeof x.p=="number")x.p={EGP:x.p*(x.r||1)};
   x.kind=norm(x.kind||"مصنوعات","kinds");delete x.fee});
 let tab="home",pm="g",unlocked=!localStorage.getItem("pwh");
+const NOW=new Date(),CY=String(NOW.getFullYear()),CM=String(NOW.getMonth()+1).padStart(2,"0");
+const H={inc:{y:CY,m:CM},exp:{y:CY,m:CM},sav:{y:CY,m:CM}};
+const R={t:"exp",c:"",from:new Date().toISOString().slice(0,8)+"01",to:new Date().toISOString().slice(0,10)};
+const LISTOF={inc:"incs",exp:"cats",sav:"stypes"};
 
 const CU=["EGP","USD","EUR"];
 const t=k=>T[D.lang][k];
@@ -117,8 +128,9 @@ const nm=o=>o[D.lang]||o.en||o.ar;
 const save=()=>localStorage.setItem("d",JSON.stringify(D));
 const today=()=>new Date().toISOString().slice(0,10);
 const val=i=>document.getElementById(i).value;
-const sum=l=>{const s={};D[l].forEach(x=>s[x.cur]=(s[x.cur]||0)+x.a);return s};
-const sumTxt=l=>{const s=sum(l),a=CU.filter(c=>s[c]).map(c=>`${s[c].toFixed(2)} ${c}`);return a.length?a.join(" | "):"0"};
+const sumTxt=(l,f)=>{const s={};D[l].filter(f||(()=>true)).forEach(x=>s[x.cur]=(s[x.cur]||0)+x.a);const a=CU.filter(c=>s[c]).map(c=>`${s[c].toFixed(2)} ${c}`);return a.length?a.join(" | "):"0"};
+const inP=(d,y,m)=>(y=="all"||(d||"").slice(0,4)==y)&&(m=="all"||(d||"").slice(5,7)==m);
+const monthName=i=>new Date(2000,i,1).toLocaleString(D.lang,{month:"long"});
 const optsN=a=>a.map((x,i)=>`<option value="${i}">${nm(x)}</option>`).join("");
 const optsV=a=>a.map(x=>`<option>${x}</option>`).join("");
 const curOpts=`<option>EGP</option><option>USD</option><option>EUR</option>`;
@@ -164,6 +176,10 @@ async function convertGold(from,pre){
   CU.forEach(c=>{if(c!=from)document.getElementById(pre+c).value=(egp*R[c]).toFixed(2)})}
 
 function setLang(l){D.lang=l;save();render()}
+function setMode(v){D.mode=v;save();render()}
+function setH(l,k,v){H[l][k]=v;render()}
+function setR(k,v){R[k]=v;if(k=="t")R.c="";render()}
+function mv(ln,i,d){const a=D[ln],j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
 function setColor(c){D.color=c;save();render()}
 function setPM(v){pm=v;CU.forEach(c=>document.getElementById("p"+c).placeholder=t(pm=="g"?"pg":"pt")+" "+c)}
 function setCur(v){D.gcur=v;save();render()}
@@ -293,12 +309,34 @@ function goldTab(){
     return `<tr><td>${x.d||""}</td><td>${x.op=="buy"?dur(x.d):""}</td><td>${t(x.op)}</td><td>${nm(x.kind)}</td><td>${x.k}</td><td>${x.g}</td><td>${fmt(p||null)}</td><td>${fmt(tot)}</td><td>${x.op=="buy"?fmt(v):"-"}</td><td>${plCell(pl)}</td><td>${pc==null?"-":plCell(pc)}</td><td><button onclick="del('gold',${i})">${t("del")}</button></td></tr>`}).join("")+`</table></div>`;
   return h}
 
+function homeCard(l){
+  const s=H[l];
+  const ys=[...new Set([...D[l].map(x=>(x.d||"").slice(0,4)).filter(Boolean),CY,...(s.y=="all"?[]:[s.y])])].sort().reverse();
+  const mo=`<select onchange="setH('${l}','m',this.value)"><option value="all" ${s.m=="all"?"selected":""}>${t("allM")}</option>`+
+    Array.from({length:12},(_,i)=>{const v=String(i+1).padStart(2,"0");return `<option value="${v}" ${s.m==v?"selected":""}>${monthName(i)}</option>`}).join("")+`</select>`;
+  const yr=`<select onchange="setH('${l}','y',this.value)"><option value="all" ${s.y=="all"?"selected":""}>${t("allY")}</option>`+
+    ys.map(y=>`<option ${s.y==y?"selected":""}>${y}</option>`).join("")+`</select>`;
+  const tk={inc:"tInc",exp:"tExp",sav:"tSav"}[l];
+  return `<div class="card"><div>${mo}${yr}</div><div class="big">${t(tk)}: ${sumTxt(l,x=>inP(x.d,s.y,s.m))}</div></div>`}
+
+function rangeCard(){
+  const ln=LISTOF[R.t],lst=D[ln];
+  const f=x=>(x.d||"")>=R.from&&(x.d||"")<=R.to&&(R.c===""||(lst[+R.c]&&x.c.ar==lst[+R.c].ar));
+  const n=D[R.t].filter(f).length;
+  return `<div class="card"><b>${t("rangeTitle")}</b><br>
+  <select onchange="setR('t',this.value)">${["inc","exp","sav"].map(k=>`<option value="${k}" ${R.t==k?"selected":""}>${t(k)}</option>`).join("")}</select>
+  <select onchange="setR('c',this.value)"><option value="">${t("allCats")}</option>${lst.map((x,i)=>`<option value="${i}" ${R.c===String(i)?"selected":""}>${nm(x)}</option>`).join("")}</select><br>
+  ${t("from")} <input type="date" value="${R.from}" onchange="setR('from',this.value)">
+  ${t("to")} <input type="date" value="${R.to}" onchange="setR('to',this.value)">
+  <div class="big">${t("tot")}: ${sumTxt(R.t,f)}</div>
+  <div>${t("count")}: ${n}</div></div>`}
+
 function settingsTab(){
   const defs=[["cats","listCats"],["incs","listIncs"],["stypes","listStypes"],["kinds","listKinds"]];
   let h=`<h3>${t("lists")}</h3>`+defs.map(([ln,lab])=>`<div class="card"><b>${t(lab)}</b> <button onclick="addItem('${ln}')">+</button>`+
-    D[ln].map((x,i)=>`<div>${nm(x)} <button onclick="editItem('${ln}',${i})">${t("edit")}</button><button onclick="delItem('${ln}',${i})">${t("del")}</button></div>`).join("")+`</div>`).join("");
+    D[ln].map((x,i)=>`<div><button onclick="mv('${ln}',${i},-1)">▲</button><button onclick="mv('${ln}',${i},1)">▼</button> ${nm(x)} <button onclick="editItem('${ln}',${i})">${t("edit")}</button><button onclick="delItem('${ln}',${i})">${t("del")}</button></div>`).join("")+`</div>`).join("");
   h+=`<div class="card"><b>${t("listKarats")}</b> <button onclick="addKarat()">+</button>`+
-    D.karats.map((k,i)=>`<div>${k} <button onclick="editKarat(${i})">${t("edit")}</button><button onclick="delKarat(${i})">${t("del")}</button></div>`).join("")+`</div>`;
+    D.karats.map((k,i)=>`<div><button onclick="mv('karats',${i},-1)">▲</button><button onclick="mv('karats',${i},1)">▼</button> ${k} <button onclick="editKarat(${i})">${t("edit")}</button><button onclick="delKarat(${i})">${t("del")}</button></div>`).join("")+`</div>`;
   const has=!!localStorage.getItem("pwh");
   h+=`<div class="card"><b>${t("pw")}</b>: ${has?t("pwOn"):t("pwOff")}<br>
   <button onclick="setPw()">${has?t("pwChange"):t("pwSet")}</button>
@@ -312,6 +350,7 @@ function settingsTab(){
 function render(){
   document.documentElement.lang=D.lang;
   document.documentElement.dir=D.lang=="ar"?"rtl":"ltr";
+  document.documentElement.setAttribute("data-mode",D.mode);
   document.getElementById("langSel").value=D.lang;
   const col=THEMES[D.color]||THEMES.green;
   document.documentElement.style.setProperty("--c",col);
@@ -324,9 +363,8 @@ function render(){
   document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","set"].map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${t(k)}</button>`).join("");
   let h="";
   if(tab=="home"){
-    h=`<div class="card big">${t("tInc")}: ${sumTxt("inc")}</div>
-    <div class="card big">${t("tExp")}: ${sumTxt("exp")}</div>
-    <div class="card big">${t("tSav")}: ${sumTxt("sav")}</div>`}
+    h=`<div class="card">${t("mode")}: <select onchange="setMode(this.value)"><option value="light" ${D.mode=="light"?"selected":""}>${t("light")}</option><option value="dark" ${D.mode=="dark"?"selected":""}>${t("dark")}</option></select></div>`+
+    homeCard("inc")+homeCard("exp")+homeCard("sav")+rangeCard()}
   if(tab=="inc")h=txForm("inc","incs")+list("inc",txRow);
   if(tab=="exp")h=txForm("exp","cats")+list("exp",txRow);
   if(tab=="sav")h=txForm("sav","stypes")+list("sav",txRow);
