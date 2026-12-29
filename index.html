@@ -12,48 +12,75 @@
 <meta name="apple-mobile-web-app-title" content="مصروفاتي">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
+:root{--c:#0a7a2f}
 body{font-family:-apple-system,sans-serif;margin:0;background:#f4f4f4;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header,section{padding:12px;max-width:700px;margin:auto}
-nav button{padding:8px 12px;margin:2px}
-nav button.on{background:#0a7a2f;color:#fff}
+header,section{padding:12px;max-width:760px;margin:auto}
+nav button{padding:8px 12px;margin:2px;border:1px solid var(--c);background:#fff;border-radius:6px}
+nav button.on{background:var(--c);color:#fff}
 input,select,button,textarea{padding:8px;margin:3px;font-size:16px}
-.card{background:#fff;border-radius:8px;padding:10px;margin:8px 0}
+.card{background:#fff;border-radius:8px;padding:10px;margin:8px 0;border-top:3px solid var(--c)}
 .big{font-size:20px}
 .gain{color:#0a7a2f}.loss{color:#b00020}
 textarea{width:95%;height:90px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th{background:var(--c);color:#fff;padding:6px;white-space:nowrap}
+td{padding:6px;border-bottom:1px solid #ddd;white-space:nowrap;text-align:center}
 </style>
 </head>
 <body>
 <header>
 <select id="langSel" onchange="setLang(this.value)"><option value="ar">عربي</option><option value="en">English</option><option value="uk">Українська</option></select>
+<select id="colSel" onchange="setColor(this.value)"></select>
 <nav id="nav"></nav>
 </header>
 <section id="app"></section>
 <script>
 const T={
-ar:{home:"الرئيسية",inc:"مدخلات",exp:"مصروفات",sav:"مدخرات",gold:"دهب",bk:"نسخة احتياطية",
-amount:"المبلغ",add:"إضافة",date:"التاريخ",note:"ملاحظة",del:"حذف",
-nameAr:"الاسم بالعربي",nameEn:"الاسم بالإنجليزي",nameUk:"الاسم بالأوكراني",newkarat:"عيار جديد",
-buy:"شراء",sell:"بيع",karat:"العيار",grams:"الجرامات",pEGP:"سعر الجرام بالجنيه",pUSD:"سعر الجرام بالدولار",pEUR:"سعر الجرام باليورو",fee:"المصنعية (جنيه)",
+ar:{home:"الرئيسية",inc:"مدخلات",exp:"مصروفات",sav:"مدخرات",gold:"دهب",set:"الإعدادات",
+amount:"المبلغ",add:"إضافة",date:"التاريخ",note:"ملاحظة",del:"حذف",edit:"تعديل",confirmDel:"متأكد من الحذف؟",
+name:"اكتب الاسم",nameAr:"الاسم بالعربي",nameEn:"الاسم بالإنجليزي",nameUk:"الاسم بالأوكراني",newkarat:"عيار جديد",
+buy:"شراء",sell:"بيع",karat:"العيار",grams:"الجرامات",kind:"النوع",
+pg:"سعر الجرام",pt:"سعر القطعة كلها",modeG:"أكتب سعر الجرام",modeT:"أكتب سعر القطعة أو السبيكة",
 tInc:"إجمالي المدخلات",tExp:"إجمالي المصروفات",tSav:"إجمالي التوفير",tot:"الإجمالي",
-left:"المتبقي",avg:"متوسط الشراء",profit:"الربح/الخسارة",
-export:"عرض النسخة الاحتياطية",import:"استرجاع من النص",bkHint:"انسخ النص واحفظه. للاسترجاع الصقه هنا واضغط استرجاع.",
+left:"المتبقي",avg:"متوسط الشراء",nowP:"سعر اليوم",unreal:"ربح/خسارة حالية",realized:"ربح محقق من البيع",noNow:"سجّل سعر اليوم لهذا العيار",
+nowPrice:"سعر الجرام النهارده",updatePrice:"تحديث السعر",asOf:"بتاريخ",
+dur:"المدة",valueNow:"القيمة الآن",pl:"ربح/خسارة",showIn:"العرض بعملة",
+uy:"سنة",um:"شهر",ud:"يوم",
+lists:"تعديل القوائم",listCats:"تصنيفات المصروفات",listIncs:"مصادر المدخلات",listStypes:"أنواع المدخرات",listKinds:"أنواع الدهب",listKarats:"العيارات",
+color:"اللون",c_green:"أخضر",c_blue:"أزرق",c_purple:"بنفسجي",c_orange:"برتقالي",c_red:"أحمر",c_dark:"رمادي غامق",
+pw:"كلمة السر",pwSet:"تعيين كلمة سر",pwChange:"تغيير كلمة السر",pwRemove:"إزالة كلمة السر",pwNew:"اكتب كلمة السر الجديدة",pwEnter:"اكتب كلمة السر",unlock:"فتح",pwWrong:"كلمة السر غلط",pwOn:"كلمة السر مفعّلة",pwOff:"مفيش كلمة سر",pwWarn:"لو نسيتها مفيش طريقة لاسترجاعها. خد نسخة احتياطية.",
+backup:"النسخة الاحتياطية",export:"عرض النسخة الاحتياطية",import:"استرجاع من النص",bkHint:"انسخ النص واحفظه. للاسترجاع الصقه هنا واضغط استرجاع.",
 invalid:"نص غير صحيح"},
-en:{home:"Home",inc:"Income",exp:"Expenses",sav:"Savings",gold:"Gold",bk:"Backup",
-amount:"Amount",add:"Add",date:"Date",note:"Note",del:"Delete",
-nameAr:"Name in Arabic",nameEn:"Name in English",nameUk:"Name in Ukrainian",newkarat:"New karat",
-buy:"Buy",sell:"Sell",karat:"Karat",grams:"Grams",pEGP:"Price/gram EGP",pUSD:"Price/gram USD",pEUR:"Price/gram EUR",fee:"Making fee (EGP)",
+en:{home:"Home",inc:"Income",exp:"Expenses",sav:"Savings",gold:"Gold",set:"Settings",
+amount:"Amount",add:"Add",date:"Date",note:"Note",del:"Delete",edit:"Edit",confirmDel:"Delete this?",
+name:"Enter the name",nameAr:"Name in Arabic",nameEn:"Name in English",nameUk:"Name in Ukrainian",newkarat:"New karat",
+buy:"Buy",sell:"Sell",karat:"Karat",grams:"Grams",kind:"Type",
+pg:"Price/gram",pt:"Price of whole piece",modeG:"I enter price per gram",modeT:"I enter price of the piece/bar",
 tInc:"Total income",tExp:"Total expenses",tSav:"Total savings",tot:"Total",
-left:"Remaining",avg:"Avg buy price",profit:"Profit/Loss",
-export:"Show backup text",import:"Restore from text",bkHint:"Copy the text and keep it. To restore, paste it here and press Restore.",
+left:"Remaining",avg:"Avg buy price",nowP:"Today's price",unreal:"Current profit/loss",realized:"Realized from sales",noNow:"Enter today's price for this karat",
+nowPrice:"Today's gold price per gram",updatePrice:"Update price",asOf:"as of",
+dur:"Time held",valueNow:"Value now",pl:"Profit/Loss",showIn:"Show in",
+uy:"y",um:"m",ud:"d",
+lists:"Edit lists",listCats:"Expense categories",listIncs:"Income sources",listStypes:"Savings types",listKinds:"Gold types",listKarats:"Karats",
+color:"Color",c_green:"Green",c_blue:"Blue",c_purple:"Purple",c_orange:"Orange",c_red:"Red",c_dark:"Dark grey",
+pw:"Password",pwSet:"Set password",pwChange:"Change password",pwRemove:"Remove password",pwNew:"Enter the new password",pwEnter:"Enter password",unlock:"Unlock",pwWrong:"Wrong password",pwOn:"Password is on",pwOff:"No password",pwWarn:"If you forget it, it cannot be recovered. Keep a backup.",
+backup:"Backup",export:"Show backup text",import:"Restore from text",bkHint:"Copy the text and keep it. To restore, paste it here and press Restore.",
 invalid:"Invalid text"},
-uk:{home:"Головна",inc:"Доходи",exp:"Витрати",sav:"Заощадження",gold:"Золото",bk:"Резервна копія",
-amount:"Сума",add:"Додати",date:"Дата",note:"Примітка",del:"Видалити",
-nameAr:"Назва арабською",nameEn:"Назва англійською",nameUk:"Назва українською",newkarat:"Нова проба",
-buy:"Купівля",sell:"Продаж",karat:"Проба",grams:"Грами",pEGP:"Ціна за грам, EGP",pUSD:"Ціна за грам, USD",pEUR:"Ціна за грам, EUR",fee:"Робота майстра (EGP)",
+uk:{home:"Головна",inc:"Доходи",exp:"Витрати",sav:"Заощадження",gold:"Золото",set:"Налаштування",
+amount:"Сума",add:"Додати",date:"Дата",note:"Примітка",del:"Видалити",edit:"Змінити",confirmDel:"Видалити?",
+name:"Введіть назву",nameAr:"Назва арабською",nameEn:"Назва англійською",nameUk:"Назва українською",newkarat:"Нова проба",
+buy:"Купівля",sell:"Продаж",karat:"Проба",grams:"Грами",kind:"Тип",
+pg:"Ціна за грам",pt:"Ціна всього виробу",modeG:"Вводжу ціну за грам",modeT:"Вводжу ціну виробу/зливка",
 tInc:"Всього доходів",tExp:"Всього витрат",tSav:"Всього заощаджень",tot:"Разом",
-left:"Залишок",avg:"Середня ціна купівлі",profit:"Прибуток/збиток",
-export:"Показати текст копії",import:"Відновити з тексту",bkHint:"Скопіюйте текст і збережіть його. Щоб відновити, вставте його сюди й натисніть «Відновити».",
+left:"Залишок",avg:"Середня ціна купівлі",nowP:"Ціна сьогодні",unreal:"Поточний прибуток/збиток",realized:"Реалізовано від продажу",noNow:"Введіть сьогоднішню ціну для цієї проби",
+nowPrice:"Сьогоднішня ціна золота за грам",updatePrice:"Оновити ціну",asOf:"станом на",
+dur:"Термін",valueNow:"Вартість зараз",pl:"Прибуток/збиток",showIn:"Показати в",
+uy:"р.",um:"міс.",ud:"дн.",
+lists:"Редагувати списки",listCats:"Категорії витрат",listIncs:"Джерела доходів",listStypes:"Типи заощаджень",listKinds:"Типи золота",listKarats:"Проби",
+color:"Колір",c_green:"Зелений",c_blue:"Синій",c_purple:"Фіолетовий",c_orange:"Помаранчевий",c_red:"Червоний",c_dark:"Темно-сірий",
+pw:"Пароль",pwSet:"Встановити пароль",pwChange:"Змінити пароль",pwRemove:"Видалити пароль",pwNew:"Введіть новий пароль",pwEnter:"Введіть пароль",unlock:"Відкрити",pwWrong:"Невірний пароль",pwOn:"Пароль увімкнено",pwOff:"Пароля немає",pwWarn:"Якщо забудете, відновити не вдасться. Збережіть резервну копію.",
+backup:"Резервна копія",export:"Показати текст копії",import:"Відновити з тексту",bkHint:"Скопіюйте текст і збережіть його. Щоб відновити, вставте його сюди й натисніть «Відновити».",
 invalid:"Невірний текст"}};
 
 const DEF={
@@ -61,6 +88,8 @@ cats:[["مشتريات غذائية","Groceries","Продукти"],["أكل م
 incs:[["راتب","Salary","Зарплата"],["عمل حر","Freelance","Фриланс"],["هدية","Gift","Подарунок"],["إيجار","Rent","Оренда"],["أخرى","Other","Інше"]],
 stypes:[["جمعية","Rotating savings","Взаємна ощадна група"],["حساب بنك","Bank account","Банківський рахунок"],["طوارئ","Emergency","Запас на крайній випадок"],["شهادة","Certificate","Депозитний сертифікат"],["حج/عمرة","Hajj/Umrah","Хадж/Умра"]],
 kinds:[["مصنوعات","Jewelry","Прикраси"],["سبائك","Bars","Зливки"]]};
+const MAP={cats:["exp","c"],incs:["inc","c"],stypes:["sav","c"],kinds:["gold","kind"]};
+const THEMES={green:"#0a7a2f",blue:"#1565c0",purple:"#6a1b9a",orange:"#e65100",red:"#b71c1c",dark:"#37474f"};
 const mk=a=>a.map(x=>({ar:x[0],en:x[1],uk:x[2]}));
 function norm(v,key){
   if(v&&typeof v=="object"){
@@ -70,7 +99,7 @@ function norm(v,key){
   return f?{ar:f[0],en:f[1],uk:f[2]}:{ar:v,en:v,uk:v}}
 
 let D=JSON.parse(localStorage.getItem("d")||"null")||{lang:"ar"};
-D.lang=D.lang||"ar";
+D.lang=D.lang||"ar";D.color=D.color||"green";D.gcur=D.gcur||"EGP";D.now=D.now||{};
 ["cats","incs","stypes","kinds"].forEach(k=>{D[k]=D[k]?D[k].map(v=>norm(v,k)):mk(DEF[k])});
 D.karats=D.karats||[24,21,18];
 ["inc","exp","sav","gold"].forEach(k=>D[k]=D[k]||[]);
@@ -79,8 +108,8 @@ D.sav.forEach(x=>{x.c=norm(x.c,"stypes");x.cur=x.cur||"EGP"});
 D.inc.forEach(x=>{x.c=norm(x.c||"أخرى","incs");x.cur=x.cur||"EGP"});
 D.gold.forEach(x=>{
   if(typeof x.p=="number")x.p={EGP:x.p*(x.r||1)};
-  x.kind=norm(x.kind||"مصنوعات","kinds");x.fee=x.fee||0});
-let tab="home";
+  x.kind=norm(x.kind||"مصنوعات","kinds");delete x.fee});
+let tab="home",pm="g",unlocked=!localStorage.getItem("pwh");
 
 const CU=["EGP","USD","EUR"];
 const t=k=>T[D.lang][k];
@@ -93,6 +122,30 @@ const sumTxt=l=>{const s=sum(l),a=CU.filter(c=>s[c]).map(c=>`${s[c].toFixed(2)} 
 const optsN=a=>a.map((x,i)=>`<option value="${i}">${nm(x)}</option>`).join("");
 const optsV=a=>a.map(x=>`<option>${x}</option>`).join("");
 const curOpts=`<option>EGP</option><option>USD</option><option>EUR</option>`;
+const fmt=n=>n==null?"-":n.toFixed(2);
+
+async function sha(s){
+  if(window.crypto&&crypto.subtle){
+    const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("masrofaty:"+s));
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return "x"+h}
+async function tryUnlock(){
+  if(await sha(val("pw"))==localStorage.getItem("pwh")){unlocked=true;render()}
+  else alert(t("pwWrong"))}
+async function setPw(){
+  const p=prompt(t("pwNew"));if(!p)return;
+  localStorage.setItem("pwh",await sha(p));unlocked=true;render()}
+function removePw(){if(confirm(t("confirmDel"))){localStorage.removeItem("pwh");render()}}
+
+async function tr(text,from,to){
+  if(from==to)return text;
+  try{
+    const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+from+"|"+to);
+    const j=await r.json();
+    const s=j.responseData&&j.responseData.translatedText;
+    if(j.responseStatus==200&&s&&!/MYMEMORY WARNING/i.test(s))return s;
+  }catch(e){}
+  return text}
 
 async function getRates(){
   try{
@@ -104,18 +157,37 @@ async function getRates(){
   }catch(e){}
   return JSON.parse(localStorage.getItem("rates")||"null")}
 
-async function convertGold(from){
-  const v=+val("p"+from);if(!v)return;
+async function convertGold(from,pre){
+  const v=+val(pre+from);if(!v)return;
   const R=await getRates();if(!R)return;
   const egp=v/R[from];
-  CU.forEach(c=>{if(c!=from)document.getElementById("p"+c).value=(egp*R[c]).toFixed(2)})}
+  CU.forEach(c=>{if(c!=from)document.getElementById(pre+c).value=(egp*R[c]).toFixed(2)})}
 
 function setLang(l){D.lang=l;save();render()}
-function addItem(listName,label){
-  const a=(prompt(t("nameAr"))||"").trim(),b=(prompt(t("nameEn"))||"").trim(),c=(prompt(t("nameUk"))||"").trim();
-  const f=a||b||c;if(!f)return;
-  D[listName].push({ar:a||f,en:b||f,uk:c||f});save();render()}
+function setColor(c){D.color=c;save();render()}
+function setPM(v){pm=v;CU.forEach(c=>document.getElementById("p"+c).placeholder=t(pm=="g"?"pg":"pt")+" "+c)}
+function setCur(v){D.gcur=v;save();render()}
+
+async function addItem(ln){
+  const n=(prompt(t("name"))||"").trim();if(!n)return;
+  const o={ar:n,en:n,uk:n};
+  await Promise.all(["ar","en","uk"].filter(l=>l!=D.lang).map(async l=>{o[l]=await tr(n,D.lang,l)}));
+  o[D.lang]=n;D[ln].push(o);save();render()}
+function editItem(ln,i){
+  const o=D[ln][i];
+  const a=prompt(t("nameAr"),o.ar);if(a===null)return;
+  const b=prompt(t("nameEn"),o.en);if(b===null)return;
+  const c=prompt(t("nameUk"),o.uk);if(c===null)return;
+  const n={ar:a.trim()||o.ar,en:b.trim()||o.en,uk:c.trim()||o.uk};
+  const [l,f]=MAP[ln];
+  D[l].forEach(x=>{const e=x[f];if(e&&e.ar==o.ar&&e.en==o.en&&e.uk==o.uk)x[f]={...n}});
+  D[ln][i]=n;save();render()}
+function delItem(ln,i){if(confirm(t("confirmDel"))){D[ln].splice(i,1);save();render()}}
 function addKarat(){const n=+prompt(t("newkarat"));if(n&&!D.karats.includes(n)){D.karats.push(n);save();render()}}
+function editKarat(i){
+  const n=+prompt(t("newkarat"),D.karats[i]);
+  if(n&&!D.karats.includes(n)){D.gold.forEach(x=>{if(x.k==D.karats[i])x.k=n});if(D.now[D.karats[i]]){D.now[n]=D.now[D.karats[i]];delete D.now[D.karats[i]]}D.karats[i]=n;save();render()}}
+function delKarat(i){if(confirm(t("confirmDel"))){D.karats.splice(i,1);save();render()}}
 
 function addTx(l,listName){
   const a=+val("a");if(!a)return;
@@ -124,10 +196,16 @@ function addTx(l,listName){
 
 function addGold(){
   const g=+val("g");if(!g)return;
-  const p={};CU.forEach(c=>{const v=+val("p"+c);if(v)p[c]=v});
+  const p={};
+  CU.forEach(c=>{const v=+val("p"+c);if(v)p[c]=+(pm=="g"?v:v/g).toFixed(4)});
   if(!Object.keys(p).length)return;
-  D.gold.push({op:val("op"),kind:D.kinds[+val("kind")],k:+val("k"),g:g,p:p,fee:+val("f")||0,d:val("d")});
+  D.gold.push({op:val("op"),kind:D.kinds[+val("kind")],k:+val("k"),g:g,p:p,d:val("d")});
   save();render()}
+function setNow(){
+  const k=+val("nk"),o={d:today()};let any=false;
+  CU.forEach(c=>{const v=+val("n"+c);if(v){o[c]=v;any=true}});
+  if(!any)return;
+  D.now[k]=o;save();render()}
 
 function del(l,i){D[l].splice(i,1);save();render()}
 function list(l,f){return D[l].map((x,i)=>`<div class="card">${f(x)} <button onclick="del('${l}',${i})">${t("del")}</button></div>`).join("")}
@@ -138,21 +216,36 @@ function importData(){
     else alert(t("invalid"))}
   catch(e){alert(t("invalid"))}}
 
-function goldStats(k){
-  const r={left:0,kinds:{},cur:{}};
-  CU.forEach(c=>r.cur[c]={bg:0,bc:0,sg:0,sr:0});
+function dur(d,now){
+  if(!d)return "";
+  const n0=now||new Date(),n=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate()),a=d.split("-").map(Number);
+  const add=k=>{const mi=a[1]-1+k,yy=a[0]+Math.floor(mi/12),mm=mi%12;return new Date(yy,mm,Math.min(a[2],new Date(yy,mm+1,0).getDate()))};
+  let tm=(n.getFullYear()-a[0])*12+n.getMonth()+1-a[1];
+  if(tm<0)return "0 "+t("ud");
+  if(add(tm)>n)tm--;
+  if(tm<0)return "0 "+t("ud");
+  const days=Math.round((n-add(tm))/86400000),y=Math.floor(tm/12),m=tm%12,p=[];
+  if(y)p.push(y+" "+t("uy"));
+  if(m)p.push(m+" "+t("um"));
+  if(days||!p.length)p.push(days+" "+t("ud"));
+  return p.join(" ")}
+
+const nowP=(k,c)=>(D.now[k]&&D.now[k][c])||0;
+
+function goldStats(k,c){
+  const r={left:0,kinds:{},bg:0,bc:0,sg:0,sr:0};
   D.gold.filter(x=>x.k==k).forEach(x=>{
     const s=x.op=="buy"?1:-1,kn=nm(x.kind);
     r.left+=s*x.g;r.kinds[kn]=(r.kinds[kn]||0)+s*x.g;
-    CU.forEach(c=>{
-      const p=x.p[c];if(!p)return;
-      const o=r.cur[c],fee=c=="EGP"?x.fee:0;
-      if(x.op=="buy"){o.bg+=x.g;o.bc+=x.g*p+fee}
-      else{o.sg+=x.g;o.sr+=x.g*p-fee}})});
-  CU.forEach(c=>{const o=r.cur[c];o.avg=o.bg?o.bc/o.bg:0;o.profit=o.sr-o.avg*o.sg});
+    const p=x.p[c];if(!p)return;
+    if(x.op=="buy"){r.bg+=x.g;r.bc+=x.g*p}else{r.sg+=x.g;r.sr+=x.g*p}});
+  r.avg=r.bg?r.bc/r.bg:0;
+  r.realized=r.sr-r.avg*r.sg;
+  const now=nowP(k,c);
+  r.unreal=(now&&r.bg)?(r.bg-r.sg)*(now-r.avg):null;
   return r}
 
-function txForm(l,listName,addKey){
+function txForm(l,listName){
   return `<div class="card big">${t("tot")}: ${sumTxt(l)}</div>
   <input id="a" type="number" step="0.01" inputmode="decimal" placeholder="${t("amount")}">
   <select id="c">${optsN(D[listName])}</select>
@@ -163,13 +256,72 @@ function txForm(l,listName,addKey){
   <button onclick="addTx('${l}','${listName}')">${t("add")}</button>`}
 
 const txRow=x=>`${x.d} | ${nm(x.c)} | ${x.a} ${x.cur} ${x.n||""}`;
-const priceTxt=p=>CU.filter(c=>p[c]).map(c=>`${p[c]} ${c}`).join(" / ");
+const priceInputs=(pre,mode)=>CU.map(c=>`<input id="${pre}${c}" type="number" step="0.01" inputmode="decimal" placeholder="${t(mode=="g"?"pg":"pt")} ${c}" onchange="convertGold('${c}','${pre}')">`).join("");
+const plCell=v=>v==null?"-":`<span class="${v>=0?"gain":"loss"}">${v.toFixed(2)}</span>`;
+
+function goldTab(){
+  const cur=D.gcur;
+  let h=`<div class="card"><b>${t("nowPrice")}</b><br>
+  <select id="nk">${optsV(D.karats)}</select>
+  ${priceInputs("n","g")}
+  <button onclick="setNow()">${t("updatePrice")}</button><br>`+
+  D.karats.filter(k=>D.now[k]).map(k=>{const o=D.now[k];return `${t("karat")} ${k}: ${CU.filter(c=>o[c]).map(c=>o[c]+" "+c).join(" / ")} (${t("asOf")} ${o.d})`}).join("<br>")+`</div>
+  <div class="card">
+  <select id="op"><option value="buy">${t("buy")}</option><option value="sell">${t("sell")}</option></select>
+  <select id="kind">${optsN(D.kinds)}</select>
+  <select id="k">${optsV(D.karats)}</select>
+  <input id="g" type="number" step="0.01" inputmode="decimal" placeholder="${t("grams")}">
+  <select id="pm" onchange="setPM(this.value)"><option value="g" ${pm=="g"?"selected":""}>${t("modeG")}</option><option value="t" ${pm=="t"?"selected":""}>${t("modeT")}</option></select>
+  ${priceInputs("p",pm)}
+  <input id="d" type="date" value="${today()}">
+  <button onclick="addGold()">${t("add")}</button></div>
+  <div>${t("showIn")}: <select onchange="setCur(this.value)">${CU.map(c=>`<option ${c==cur?"selected":""}>${c}</option>`).join("")}</select></div>`;
+  h+=D.karats.map(k=>{
+    const g=goldStats(k,cur),now=nowP(k,cur);
+    const kinds=Object.entries(g.kinds).map(([n,v])=>`${n}: ${v.toFixed(2)} g`).join(" | ");
+    return `<div class="card"><b>${t("karat")} ${k}</b><br>${t("left")}: ${g.left.toFixed(2)} g<br>${kinds}<br>
+    ${t("avg")}: ${fmt(g.bg?g.avg:null)} ${cur}<br>
+    ${t("nowP")}: ${now?now.toFixed(2)+" "+cur:t("noNow")}<br>
+    ${t("unreal")}: ${plCell(g.unreal)}<br>
+    ${t("realized")}: ${g.sg?plCell(g.realized):"-"}</div>`}).join("");
+  const rows=D.gold.map((x,i)=>({x:x,i:i})).sort((a,b)=>(b.x.d||"").localeCompare(a.x.d||""));
+  h+=`<div class="wrap"><table><tr><th>${t("date")}</th><th>${t("dur")}</th><th></th><th>${t("kind")}</th><th>${t("karat")}</th><th>${t("grams")}</th><th>${t("pg")} ${cur}</th><th>${t("tot")} ${cur}</th><th>${t("valueNow")}</th><th>${t("pl")}</th><th>%</th><th></th></tr>`+
+  rows.map(({x,i})=>{
+    const p=x.p[cur],tot=p?x.g*p:null,now=nowP(x.k,cur),v=now?x.g*now:null;
+    const pl=(x.op=="buy"&&tot&&v)?v-tot:null;
+    const pc=pl!=null?pl/tot*100:null;
+    return `<tr><td>${x.d||""}</td><td>${x.op=="buy"?dur(x.d):""}</td><td>${t(x.op)}</td><td>${nm(x.kind)}</td><td>${x.k}</td><td>${x.g}</td><td>${fmt(p||null)}</td><td>${fmt(tot)}</td><td>${x.op=="buy"?fmt(v):"-"}</td><td>${plCell(pl)}</td><td>${pc==null?"-":plCell(pc)}</td><td><button onclick="del('gold',${i})">${t("del")}</button></td></tr>`}).join("")+`</table></div>`;
+  return h}
+
+function settingsTab(){
+  const defs=[["cats","listCats"],["incs","listIncs"],["stypes","listStypes"],["kinds","listKinds"]];
+  let h=`<h3>${t("lists")}</h3>`+defs.map(([ln,lab])=>`<div class="card"><b>${t(lab)}</b> <button onclick="addItem('${ln}')">+</button>`+
+    D[ln].map((x,i)=>`<div>${nm(x)} <button onclick="editItem('${ln}',${i})">${t("edit")}</button><button onclick="delItem('${ln}',${i})">${t("del")}</button></div>`).join("")+`</div>`).join("");
+  h+=`<div class="card"><b>${t("listKarats")}</b> <button onclick="addKarat()">+</button>`+
+    D.karats.map((k,i)=>`<div>${k} <button onclick="editKarat(${i})">${t("edit")}</button><button onclick="delKarat(${i})">${t("del")}</button></div>`).join("")+`</div>`;
+  const has=!!localStorage.getItem("pwh");
+  h+=`<div class="card"><b>${t("pw")}</b>: ${has?t("pwOn"):t("pwOff")}<br>
+  <button onclick="setPw()">${has?t("pwChange"):t("pwSet")}</button>
+  ${has?`<button onclick="removePw()">${t("pwRemove")}</button>`:""}<br>${t("pwWarn")}</div>`;
+  h+=`<div class="card"><b>${t("backup")}</b><br>${t("bkHint")}<br>
+  <textarea id="bk"></textarea><br>
+  <button onclick="exportData()">${t("export")}</button>
+  <button onclick="importData()">${t("import")}</button></div>`;
+  return h}
 
 function render(){
   document.documentElement.lang=D.lang;
   document.documentElement.dir=D.lang=="ar"?"rtl":"ltr";
   document.getElementById("langSel").value=D.lang;
-  document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","bk"].map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${t(k)}</button>`).join("");
+  const col=THEMES[D.color]||THEMES.green;
+  document.documentElement.style.setProperty("--c",col);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",col);
+  document.getElementById("colSel").innerHTML=Object.keys(THEMES).map(k=>`<option value="${k}" ${k==D.color?"selected":""}>${t("c_"+k)}</option>`).join("");
+  if(!unlocked){
+    document.getElementById("nav").innerHTML="";
+    document.getElementById("app").innerHTML=`<div class="card"><b>${t("pwEnter")}</b><br><input id="pw" type="password"><button onclick="tryUnlock()">${t("unlock")}</button></div>`;
+    return}
+  document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","set"].map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${t(k)}</button>`).join("");
   let h="";
   if(tab=="home"){
     h=`<div class="card big">${t("tInc")}: ${sumTxt("inc")}</div>
@@ -178,31 +330,8 @@ function render(){
   if(tab=="inc")h=txForm("inc","incs")+list("inc",txRow);
   if(tab=="exp")h=txForm("exp","cats")+list("exp",txRow);
   if(tab=="sav")h=txForm("sav","stypes")+list("sav",txRow);
-  if(tab=="gold"){
-    h=`<select id="op"><option value="buy">${t("buy")}</option><option value="sell">${t("sell")}</option></select>
-    <select id="kind">${optsN(D.kinds)}</select>
-    <button onclick="addItem('kinds')">+</button>
-    <select id="k">${optsV(D.karats)}</select>
-    <button onclick="addKarat()">+</button>
-    <input id="g" type="number" step="0.01" inputmode="decimal" placeholder="${t("grams")}">
-    <input id="pEGP" type="number" step="0.01" inputmode="decimal" placeholder="${t("pEGP")}" onchange="convertGold('EGP')">
-    <input id="pUSD" type="number" step="0.01" inputmode="decimal" placeholder="${t("pUSD")}" onchange="convertGold('USD')">
-    <input id="pEUR" type="number" step="0.01" inputmode="decimal" placeholder="${t("pEUR")}" onchange="convertGold('EUR')">
-    <input id="f" type="number" step="0.01" inputmode="decimal" placeholder="${t("fee")}">
-    <input id="d" type="date" value="${today()}">
-    <button onclick="addGold()">${t("add")}</button>`+
-    D.karats.map(k=>{
-      const g=goldStats(k);
-      const kinds=Object.entries(g.kinds).map(([n,v])=>`${n}: ${v.toFixed(2)} g`).join(" | ");
-      const lines=CU.map(c=>{const o=g.cur[c];if(!o.bg)return "";
-        return `${c}: ${t("avg")} ${o.avg.toFixed(2)} | ${t("profit")} <span class="${o.profit>=0?"gain":"loss"}">${o.profit.toFixed(2)}</span>`}).filter(Boolean).join("<br>");
-      return `<div class="card"><b>${t("karat")} ${k}</b><br>${t("left")}: ${g.left.toFixed(2)} g<br>${kinds}<br>${lines}</div>`}).join("")+
-    list("gold",x=>`${x.d} | ${t(x.op)} | ${nm(x.kind)} | ${x.k} | ${x.g}g × ${priceTxt(x.p)} ${x.fee?"+ "+x.fee:""}`)}
-  if(tab=="bk"){
-    h=`<div class="card">${t("bkHint")}<br>
-    <textarea id="bk"></textarea><br>
-    <button onclick="exportData()">${t("export")}</button>
-    <button onclick="importData()">${t("import")}</button></div>`}
+  if(tab=="gold")h=goldTab();
+  if(tab=="set")h=settingsTab();
   document.getElementById("app").innerHTML=h}
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
