@@ -25,7 +25,7 @@ textarea{width:95%;height:90px}
 </head>
 <body>
 <header>
-<button onclick="toggleLang()" id="langBtn">English</button>
+<select id="langSel" onchange="setLang(this.value)"><option value="ar">عربي</option><option value="en">English</option><option value="uk">Українська</option></select>
 <nav id="nav"></nav>
 </header>
 <section id="app"></section>
@@ -33,7 +33,7 @@ textarea{width:95%;height:90px}
 const T={
 ar:{home:"الرئيسية",inc:"مدخلات",exp:"مصروفات",sav:"مدخرات",gold:"دهب",bk:"نسخة احتياطية",
 amount:"المبلغ",add:"إضافة",date:"التاريخ",note:"ملاحظة",del:"حذف",
-nameAr:"الاسم بالعربي",nameEn:"الاسم بالإنجليزي",newcat:"تصنيف جديد",newsrc:"مصدر جديد",newtype:"نوع جديد",newkind:"نوع قطعة جديد",newkarat:"عيار جديد",
+nameAr:"الاسم بالعربي",nameEn:"الاسم بالإنجليزي",nameUk:"الاسم بالأوكراني",newkarat:"عيار جديد",
 buy:"شراء",sell:"بيع",karat:"العيار",grams:"الجرامات",pEGP:"سعر الجرام بالجنيه",pUSD:"سعر الجرام بالدولار",pEUR:"سعر الجرام باليورو",fee:"المصنعية (جنيه)",
 tInc:"إجمالي المدخلات",tExp:"إجمالي المصروفات",tSav:"إجمالي التوفير",tot:"الإجمالي",
 left:"المتبقي",avg:"متوسط الشراء",profit:"الربح/الخسارة",
@@ -41,23 +41,33 @@ export:"عرض النسخة الاحتياطية",import:"استرجاع من ا
 invalid:"نص غير صحيح"},
 en:{home:"Home",inc:"Income",exp:"Expenses",sav:"Savings",gold:"Gold",bk:"Backup",
 amount:"Amount",add:"Add",date:"Date",note:"Note",del:"Delete",
-nameAr:"Name in Arabic",nameEn:"Name in English",newcat:"New category",newsrc:"New source",newtype:"New type",newkind:"New item type",newkarat:"New karat",
+nameAr:"Name in Arabic",nameEn:"Name in English",nameUk:"Name in Ukrainian",newkarat:"New karat",
 buy:"Buy",sell:"Sell",karat:"Karat",grams:"Grams",pEGP:"Price/gram EGP",pUSD:"Price/gram USD",pEUR:"Price/gram EUR",fee:"Making fee (EGP)",
 tInc:"Total income",tExp:"Total expenses",tSav:"Total savings",tot:"Total",
 left:"Remaining",avg:"Avg buy price",profit:"Profit/Loss",
 export:"Show backup text",import:"Restore from text",bkHint:"Copy the text and keep it. To restore, paste it here and press Restore.",
-invalid:"Invalid text"}};
+invalid:"Invalid text"},
+uk:{home:"Головна",inc:"Доходи",exp:"Витрати",sav:"Заощадження",gold:"Золото",bk:"Резервна копія",
+amount:"Сума",add:"Додати",date:"Дата",note:"Примітка",del:"Видалити",
+nameAr:"Назва арабською",nameEn:"Назва англійською",nameUk:"Назва українською",newkarat:"Нова проба",
+buy:"Купівля",sell:"Продаж",karat:"Проба",grams:"Грами",pEGP:"Ціна за грам, EGP",pUSD:"Ціна за грам, USD",pEUR:"Ціна за грам, EUR",fee:"Робота майстра (EGP)",
+tInc:"Всього доходів",tExp:"Всього витрат",tSav:"Всього заощаджень",tot:"Разом",
+left:"Залишок",avg:"Середня ціна купівлі",profit:"Прибуток/збиток",
+export:"Показати текст копії",import:"Відновити з тексту",bkHint:"Скопіюйте текст і збережіть його. Щоб відновити, вставте його сюди й натисніть «Відновити».",
+invalid:"Невірний текст"}};
 
 const DEF={
-cats:[["مشتريات غذائية","Groceries"],["أكل من بره","Eating out"],["ملابس","Clothes"],["أدوية","Medicine"],["مستلزمات منزلية","Household"],["مستلزمات طبية","Medical supplies"],["ترفيه","Entertainment"],["فواتير","Bills"]],
-incs:[["راتب","Salary"],["عمل حر","Freelance"],["هدية","Gift"],["إيجار","Rent"],["أخرى","Other"]],
-stypes:[["جمعية","Rotating savings"],["حساب بنك","Bank account"],["طوارئ","Emergency"],["شهادة","Certificate"],["حج/عمرة","Hajj/Umrah"]],
-kinds:[["مصنوعات","Jewelry"],["سبائك","Bars"]]};
-const mk=a=>a.map(x=>({ar:x[0],en:x[1]}));
+cats:[["مشتريات غذائية","Groceries","Продукти"],["أكل من بره","Eating out","Кафе та ресторани"],["ملابس","Clothes","Одяг"],["أدوية","Medicine","Ліки"],["مستلزمات منزلية","Household","Товари для дому"],["مستلزمات طبية","Medical supplies","Медичні товари"],["ترفيه","Entertainment","Розваги"],["فواتير","Bills","Рахунки"]],
+incs:[["راتب","Salary","Зарплата"],["عمل حر","Freelance","Фриланс"],["هدية","Gift","Подарунок"],["إيجار","Rent","Оренда"],["أخرى","Other","Інше"]],
+stypes:[["جمعية","Rotating savings","Взаємна ощадна група"],["حساب بنك","Bank account","Банківський рахунок"],["طوارئ","Emergency","Запас на крайній випадок"],["شهادة","Certificate","Депозитний сертифікат"],["حج/عمرة","Hajj/Umrah","Хадж/Умра"]],
+kinds:[["مصنوعات","Jewelry","Прикраси"],["سبائك","Bars","Зливки"]]};
+const mk=a=>a.map(x=>({ar:x[0],en:x[1],uk:x[2]}));
 function norm(v,key){
-  if(v&&typeof v=="object")return v;
+  if(v&&typeof v=="object"){
+    if(!v.uk){const f=DEF[key].find(x=>x[0]==v.ar);v.uk=f?f[2]:(v.en||v.ar)}
+    return v}
   const f=DEF[key].find(x=>x[0]==v);
-  return f?{ar:f[0],en:f[1]}:{ar:v,en:v}}
+  return f?{ar:f[0],en:f[1],uk:f[2]}:{ar:v,en:v,uk:v}}
 
 let D=JSON.parse(localStorage.getItem("d")||"null")||{lang:"ar"};
 D.lang=D.lang||"ar";
@@ -66,7 +76,7 @@ D.karats=D.karats||[24,21,18];
 ["inc","exp","sav","gold"].forEach(k=>D[k]=D[k]||[]);
 D.exp.forEach(x=>{x.c=norm(x.c,"cats");x.cur=x.cur||"EGP"});
 D.sav.forEach(x=>{x.c=norm(x.c,"stypes");x.cur=x.cur||"EGP"});
-D.inc.forEach(x=>{x.cur=x.cur||"EGP"});
+D.inc.forEach(x=>{x.c=norm(x.c||"أخرى","incs");x.cur=x.cur||"EGP"});
 D.gold.forEach(x=>{
   if(typeof x.p=="number")x.p={EGP:x.p*(x.r||1)};
   x.kind=norm(x.kind||"مصنوعات","kinds");x.fee=x.fee||0});
@@ -74,7 +84,7 @@ let tab="home";
 
 const CU=["EGP","USD","EUR"];
 const t=k=>T[D.lang][k];
-const nm=o=>o[D.lang]||o.ar;
+const nm=o=>o[D.lang]||o.en||o.ar;
 const save=()=>localStorage.setItem("d",JSON.stringify(D));
 const today=()=>new Date().toISOString().slice(0,10);
 const val=i=>document.getElementById(i).value;
@@ -100,12 +110,11 @@ async function convertGold(from){
   const egp=v/R[from];
   CU.forEach(c=>{if(c!=from)document.getElementById("p"+c).value=(egp*R[c]).toFixed(2)})}
 
-function toggleLang(){D.lang=D.lang=="ar"?"en":"ar";save();render()}
+function setLang(l){D.lang=l;save();render()}
 function addItem(listName,label){
-  const a=prompt(t("nameAr")),b=prompt(t("nameEn"));
-  const ar=(a||b||"").trim(),en=(b||a||"").trim();
-  if(!ar)return;
-  D[listName].push({ar:ar,en:en});save();render()}
+  const a=(prompt(t("nameAr"))||"").trim(),b=(prompt(t("nameEn"))||"").trim(),c=(prompt(t("nameUk"))||"").trim();
+  const f=a||b||c;if(!f)return;
+  D[listName].push({ar:a||f,en:b||f,uk:c||f});save();render()}
 function addKarat(){const n=+prompt(t("newkarat"));if(n&&!D.karats.includes(n)){D.karats.push(n);save();render()}}
 
 function addTx(l,listName){
@@ -159,7 +168,7 @@ const priceTxt=p=>CU.filter(c=>p[c]).map(c=>`${p[c]} ${c}`).join(" / ");
 function render(){
   document.documentElement.lang=D.lang;
   document.documentElement.dir=D.lang=="ar"?"rtl":"ltr";
-  document.getElementById("langBtn").textContent=D.lang=="ar"?"English":"عربي";
+  document.getElementById("langSel").value=D.lang;
   document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","bk"].map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${t(k)}</button>`).join("");
   let h="";
   if(tab=="home"){
