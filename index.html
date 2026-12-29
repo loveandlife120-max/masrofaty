@@ -15,8 +15,10 @@
 body{font-family:-apple-system,sans-serif;margin:0;background:#f4f4f4;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header,section{padding:12px;max-width:700px;margin:auto}
 nav button{padding:8px 12px;margin:2px}
+nav button.on{background:#0a7a2f;color:#fff}
 input,select,button,textarea{padding:8px;margin:3px;font-size:16px}
 .card{background:#fff;border-radius:8px;padding:10px;margin:8px 0}
+.big{font-size:20px}
 .gain{color:#0a7a2f}.loss{color:#b00020}
 textarea{width:95%;height:90px}
 </style>
@@ -29,55 +31,110 @@ textarea{width:95%;height:90px}
 <section id="app"></section>
 <script>
 const T={
-ar:{home:"الرئيسية",exp:"مصروفات",sav:"مدخرات",gold:"دهب",amount:"المبلغ",add:"إضافة",newcat:"تصنيف جديد",newtype:"نوع جديد",newkind:"نوع قطعة جديد",date:"التاريخ",buy:"شراء",sell:"بيع",karat:"العيار",newkarat:"عيار جديد",grams:"الجرامات",pEGP:"سعر الجرام بالجنيه",pUSD:"سعر الجرام بالدولار",pEUR:"سعر الجرام باليورو",cur:"العملة",rate:"سعر الصرف للجنيه",del:"حذف",note:"ملاحظة",spent:"إجمالي المصروفات (جنيه)",saved:"إجمالي المدخرات (جنيه)",left:"المتبقي",avg:"متوسط الشراء",profit:"الربح/الخسارة",fee:"المصنعية (جنيه)",bycat:"المصروفات حسب التصنيف",export:"نسخة احتياطية (نسخ)",import:"استرجاع من نسخة",backup:"النسخة الاحتياطية"},
-en:{home:"Home",exp:"Expenses",sav:"Savings",gold:"Gold",amount:"Amount",add:"Add",newcat:"New category",newtype:"New type",newkind:"New item type",date:"Date",buy:"Buy",sell:"Sell",karat:"Karat",newkarat:"New karat",grams:"Grams",pEGP:"Price/gram EGP",pUSD:"Price/gram USD",pEUR:"Price/gram EUR",cur:"Currency",rate:"Rate to EGP",del:"Delete",note:"Note",spent:"Total expenses (EGP)",saved:"Total savings (EGP)",left:"Remaining",avg:"Avg buy price",profit:"Profit/Loss",fee:"Making fee (EGP)",bycat:"Expenses by category",export:"Backup (show text)",import:"Restore from text",backup:"Backup"}};
-const D0={lang:"ar",
-cats:["مشتريات غذائية","أكل من بره","ملابس","أدوية","مستلزمات منزلية","مستلزمات طبية","ترفيه","فواتير"],
-stypes:["جمعية","حساب بنك","طوارئ","شهادة","حج/عمرة"],
-kinds:["مصنوعات","سبائك"],
-karats:[24,21,18],exp:[],sav:[],gold:[]};
-let D=JSON.parse(localStorage.getItem("d")||"null")||D0,tab="home";
-D.kinds=D.kinds||["مصنوعات","سبائك"];
+ar:{home:"الرئيسية",inc:"مدخلات",exp:"مصروفات",sav:"مدخرات",gold:"دهب",bk:"نسخة احتياطية",
+amount:"المبلغ",add:"إضافة",date:"التاريخ",note:"ملاحظة",del:"حذف",
+nameAr:"الاسم بالعربي",nameEn:"الاسم بالإنجليزي",newcat:"تصنيف جديد",newsrc:"مصدر جديد",newtype:"نوع جديد",newkind:"نوع قطعة جديد",newkarat:"عيار جديد",
+buy:"شراء",sell:"بيع",karat:"العيار",grams:"الجرامات",pEGP:"سعر الجرام بالجنيه",pUSD:"سعر الجرام بالدولار",pEUR:"سعر الجرام باليورو",fee:"المصنعية (جنيه)",
+tInc:"إجمالي المدخلات",tExp:"إجمالي المصروفات",tSav:"إجمالي التوفير",tot:"الإجمالي",
+left:"المتبقي",avg:"متوسط الشراء",profit:"الربح/الخسارة",
+export:"عرض النسخة الاحتياطية",import:"استرجاع من النص",bkHint:"انسخ النص واحفظه. للاسترجاع الصقه هنا واضغط استرجاع.",
+invalid:"نص غير صحيح"},
+en:{home:"Home",inc:"Income",exp:"Expenses",sav:"Savings",gold:"Gold",bk:"Backup",
+amount:"Amount",add:"Add",date:"Date",note:"Note",del:"Delete",
+nameAr:"Name in Arabic",nameEn:"Name in English",newcat:"New category",newsrc:"New source",newtype:"New type",newkind:"New item type",newkarat:"New karat",
+buy:"Buy",sell:"Sell",karat:"Karat",grams:"Grams",pEGP:"Price/gram EGP",pUSD:"Price/gram USD",pEUR:"Price/gram EUR",fee:"Making fee (EGP)",
+tInc:"Total income",tExp:"Total expenses",tSav:"Total savings",tot:"Total",
+left:"Remaining",avg:"Avg buy price",profit:"Profit/Loss",
+export:"Show backup text",import:"Restore from text",bkHint:"Copy the text and keep it. To restore, paste it here and press Restore.",
+invalid:"Invalid text"}};
+
+const DEF={
+cats:[["مشتريات غذائية","Groceries"],["أكل من بره","Eating out"],["ملابس","Clothes"],["أدوية","Medicine"],["مستلزمات منزلية","Household"],["مستلزمات طبية","Medical supplies"],["ترفيه","Entertainment"],["فواتير","Bills"]],
+incs:[["راتب","Salary"],["عمل حر","Freelance"],["هدية","Gift"],["إيجار","Rent"],["أخرى","Other"]],
+stypes:[["جمعية","Rotating savings"],["حساب بنك","Bank account"],["طوارئ","Emergency"],["شهادة","Certificate"],["حج/عمرة","Hajj/Umrah"]],
+kinds:[["مصنوعات","Jewelry"],["سبائك","Bars"]]};
+const mk=a=>a.map(x=>({ar:x[0],en:x[1]}));
+function norm(v,key){
+  if(v&&typeof v=="object")return v;
+  const f=DEF[key].find(x=>x[0]==v);
+  return f?{ar:f[0],en:f[1]}:{ar:v,en:v}}
+
+let D=JSON.parse(localStorage.getItem("d")||"null")||{lang:"ar"};
+D.lang=D.lang||"ar";
+["cats","incs","stypes","kinds"].forEach(k=>{D[k]=D[k]?D[k].map(v=>norm(v,k)):mk(DEF[k])});
+D.karats=D.karats||[24,21,18];
+["inc","exp","sav","gold"].forEach(k=>D[k]=D[k]||[]);
+D.exp.forEach(x=>{x.c=norm(x.c,"cats");x.cur=x.cur||"EGP"});
+D.sav.forEach(x=>{x.c=norm(x.c,"stypes");x.cur=x.cur||"EGP"});
+D.inc.forEach(x=>{x.cur=x.cur||"EGP"});
 D.gold.forEach(x=>{
   if(typeof x.p=="number")x.p={EGP:x.p*(x.r||1)};
-  x.kind=x.kind||D.kinds[0];x.fee=x.fee||0});
+  x.kind=norm(x.kind||"مصنوعات","kinds");x.fee=x.fee||0});
+let tab="home";
+
 const CU=["EGP","USD","EUR"];
 const t=k=>T[D.lang][k];
+const nm=o=>o[D.lang]||o.ar;
 const save=()=>localStorage.setItem("d",JSON.stringify(D));
 const today=()=>new Date().toISOString().slice(0,10);
 const val=i=>document.getElementById(i).value;
-const opts=a=>a.map(x=>`<option>${x}</option>`).join("");
+const sum=l=>{const s={};D[l].forEach(x=>s[x.cur]=(s[x.cur]||0)+x.a);return s};
+const sumTxt=l=>{const s=sum(l),a=CU.filter(c=>s[c]).map(c=>`${s[c].toFixed(2)} ${c}`);return a.length?a.join(" | "):"0"};
+const optsN=a=>a.map((x,i)=>`<option value="${i}">${nm(x)}</option>`).join("");
+const optsV=a=>a.map(x=>`<option>${x}</option>`).join("");
 const curOpts=`<option>EGP</option><option>USD</option><option>EUR</option>`;
-const egp=x=>x.a*(x.r||1);
+
+async function getRates(){
+  try{
+    const r=await fetch("https://open.er-api.com/v6/latest/EGP");
+    const j=await r.json();
+    if(j.result=="success"){
+      const o={EGP:1,USD:j.rates.USD,EUR:j.rates.EUR};
+      localStorage.setItem("rates",JSON.stringify(o));return o}
+  }catch(e){}
+  return JSON.parse(localStorage.getItem("rates")||"null")}
+
+async function convertGold(from){
+  const v=+val("p"+from);if(!v)return;
+  const R=await getRates();if(!R)return;
+  const egp=v/R[from];
+  CU.forEach(c=>{if(c!=from)document.getElementById("p"+c).value=(egp*R[c]).toFixed(2)})}
 
 function toggleLang(){D.lang=D.lang=="ar"?"en":"ar";save();render()}
-function addItem(listName,label){const n=prompt(label);if(n&&!D[listName].includes(n)){D[listName].push(n);save();render()}}
+function addItem(listName,label){
+  const a=prompt(t("nameAr")),b=prompt(t("nameEn"));
+  const ar=(a||b||"").trim(),en=(b||a||"").trim();
+  if(!ar)return;
+  D[listName].push({ar:ar,en:en});save();render()}
 function addKarat(){const n=+prompt(t("newkarat"));if(n&&!D.karats.includes(n)){D.karats.push(n);save();render()}}
-function addTx(l){
+
+function addTx(l,listName){
   const a=+val("a");if(!a)return;
-  D[l].push({a:a,c:val("c"),cur:val("cur"),r:val("cur")=="EGP"?1:(+val("r")||1),d:val("d"),n:val("n")});
+  D[l].push({a:a,cur:val("cur"),c:D[listName][+val("c")],d:val("d"),n:val("n")});
   save();render()}
+
 function addGold(){
   const g=+val("g");if(!g)return;
   const p={};CU.forEach(c=>{const v=+val("p"+c);if(v)p[c]=v});
   if(!Object.keys(p).length)return;
-  D.gold.push({op:val("op"),kind:val("kind"),k:+val("k"),g:g,p:p,fee:+val("f")||0,d:val("d")});
+  D.gold.push({op:val("op"),kind:D.kinds[+val("kind")],k:+val("k"),g:g,p:p,fee:+val("f")||0,d:val("d")});
   save();render()}
+
 function del(l,i){D[l].splice(i,1);save();render()}
 function list(l,f){return D[l].map((x,i)=>`<div class="card">${f(x)} <button onclick="del('${l}',${i})">${t("del")}</button></div>`).join("")}
 function exportData(){document.getElementById("bk").value=JSON.stringify(D)}
 function importData(){
   try{const x=JSON.parse(val("bk"));
     if(x&&Array.isArray(x.gold)&&Array.isArray(x.exp)){D=x;save();location.reload()}
-    else alert("Invalid")}
-  catch(e){alert("Invalid")}}
+    else alert(t("invalid"))}
+  catch(e){alert(t("invalid"))}}
 
 function goldStats(k){
   const r={left:0,kinds:{},cur:{}};
   CU.forEach(c=>r.cur[c]={bg:0,bc:0,sg:0,sr:0});
   D.gold.filter(x=>x.k==k).forEach(x=>{
-    const s=x.op=="buy"?1:-1;
-    r.left+=s*x.g;r.kinds[x.kind]=(r.kinds[x.kind]||0)+s*x.g;
+    const s=x.op=="buy"?1:-1,kn=nm(x.kind);
+    r.left+=s*x.g;r.kinds[kn]=(r.kinds[kn]||0)+s*x.g;
     CU.forEach(c=>{
       const p=x.p[c];if(!p)return;
       const o=r.cur[c],fee=c=="EGP"?x.fee:0;
@@ -86,48 +143,42 @@ function goldStats(k){
   CU.forEach(c=>{const o=r.cur[c];o.avg=o.bg?o.bc/o.bg:0;o.profit=o.sr-o.avg*o.sg});
   return r}
 
-function txForm(l,choices,listName){
-  return `<input id="a" type="number" step="0.01" inputmode="decimal" placeholder="${t("amount")}">
-  <select id="c">${opts(choices)}</select>
-  <button onclick="addItem('${listName}','${t(listName=="cats"?"newcat":"newtype")}')">+</button>
+function txForm(l,listName,addKey){
+  return `<div class="card big">${t("tot")}: ${sumTxt(l)}</div>
+  <input id="a" type="number" step="0.01" inputmode="decimal" placeholder="${t("amount")}">
+  <select id="c">${optsN(D[listName])}</select>
+  <button onclick="addItem('${listName}')">+</button>
   <select id="cur">${curOpts}</select>
-  <input id="r" type="number" step="0.01" inputmode="decimal" placeholder="${t("rate")}">
   <input id="d" type="date" value="${today()}">
   <input id="n" placeholder="${t("note")}">
-  <button onclick="addTx('${l}')">${t("add")}</button>`}
+  <button onclick="addTx('${l}','${listName}')">${t("add")}</button>`}
 
-const txRow=x=>`${x.d} | ${x.c} | ${x.a} ${x.cur}${x.cur!="EGP"?" (≈ "+egp(x).toFixed(0)+" EGP)":""} ${x.n||""}`;
+const txRow=x=>`${x.d} | ${nm(x.c)} | ${x.a} ${x.cur} ${x.n||""}`;
 const priceTxt=p=>CU.filter(c=>p[c]).map(c=>`${p[c]} ${c}`).join(" / ");
 
 function render(){
   document.documentElement.lang=D.lang;
   document.documentElement.dir=D.lang=="ar"?"rtl":"ltr";
   document.getElementById("langBtn").textContent=D.lang=="ar"?"English":"عربي";
-  document.getElementById("nav").innerHTML=["home","exp","sav","gold"].map(k=>`<button onclick="tab='${k}';render()">${t(k)}</button>`).join("");
+  document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","bk"].map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${t(k)}</button>`).join("");
   let h="";
   if(tab=="home"){
-    const e=D.exp.reduce((s,x)=>s+egp(x),0),s=D.sav.reduce((s,x)=>s+egp(x),0);
-    const by={};D.exp.forEach(x=>by[x.c]=(by[x.c]||0)+egp(x));
-    h=`<div class="card">${t("spent")}: ${e.toFixed(0)}</div>
-    <div class="card">${t("saved")}: ${s.toFixed(0)}</div>
-    <div class="card"><b>${t("bycat")}</b><br>${Object.entries(by).map(([c,v])=>`${c}: ${v.toFixed(0)}`).join("<br>")}</div>`+
-    D.karats.map(k=>{const g=goldStats(k);return `<div class="card">${t("karat")} ${k}: ${g.left.toFixed(2)} g | ${t("avg")} ${g.cur.EGP.avg.toFixed(0)} EGP</div>`}).join("")+
-    `<div class="card"><b>${t("backup")}</b><br>
-    <textarea id="bk"></textarea><br>
-    <button onclick="exportData()">${t("export")}</button>
-    <button onclick="importData()">${t("import")}</button></div>`}
-  if(tab=="exp")h=txForm("exp",D.cats,"cats")+list("exp",txRow);
-  if(tab=="sav")h=txForm("sav",D.stypes,"stypes")+list("sav",txRow);
+    h=`<div class="card big">${t("tInc")}: ${sumTxt("inc")}</div>
+    <div class="card big">${t("tExp")}: ${sumTxt("exp")}</div>
+    <div class="card big">${t("tSav")}: ${sumTxt("sav")}</div>`}
+  if(tab=="inc")h=txForm("inc","incs")+list("inc",txRow);
+  if(tab=="exp")h=txForm("exp","cats")+list("exp",txRow);
+  if(tab=="sav")h=txForm("sav","stypes")+list("sav",txRow);
   if(tab=="gold"){
     h=`<select id="op"><option value="buy">${t("buy")}</option><option value="sell">${t("sell")}</option></select>
-    <select id="kind">${opts(D.kinds)}</select>
-    <button onclick="addItem('kinds','${t("newkind")}')">+</button>
-    <select id="k">${opts(D.karats)}</select>
+    <select id="kind">${optsN(D.kinds)}</select>
+    <button onclick="addItem('kinds')">+</button>
+    <select id="k">${optsV(D.karats)}</select>
     <button onclick="addKarat()">+</button>
     <input id="g" type="number" step="0.01" inputmode="decimal" placeholder="${t("grams")}">
-    <input id="pEGP" type="number" step="0.01" inputmode="decimal" placeholder="${t("pEGP")}">
-    <input id="pUSD" type="number" step="0.01" inputmode="decimal" placeholder="${t("pUSD")}">
-    <input id="pEUR" type="number" step="0.01" inputmode="decimal" placeholder="${t("pEUR")}">
+    <input id="pEGP" type="number" step="0.01" inputmode="decimal" placeholder="${t("pEGP")}" onchange="convertGold('EGP')">
+    <input id="pUSD" type="number" step="0.01" inputmode="decimal" placeholder="${t("pUSD")}" onchange="convertGold('USD')">
+    <input id="pEUR" type="number" step="0.01" inputmode="decimal" placeholder="${t("pEUR")}" onchange="convertGold('EUR')">
     <input id="f" type="number" step="0.01" inputmode="decimal" placeholder="${t("fee")}">
     <input id="d" type="date" value="${today()}">
     <button onclick="addGold()">${t("add")}</button>`+
@@ -137,7 +188,12 @@ function render(){
       const lines=CU.map(c=>{const o=g.cur[c];if(!o.bg)return "";
         return `${c}: ${t("avg")} ${o.avg.toFixed(2)} | ${t("profit")} <span class="${o.profit>=0?"gain":"loss"}">${o.profit.toFixed(2)}</span>`}).filter(Boolean).join("<br>");
       return `<div class="card"><b>${t("karat")} ${k}</b><br>${t("left")}: ${g.left.toFixed(2)} g<br>${kinds}<br>${lines}</div>`}).join("")+
-    list("gold",x=>`${x.d} | ${t(x.op)} | ${x.kind} | ${x.k} | ${x.g}g × ${priceTxt(x.p)} ${x.fee?"+ "+x.fee:""}`)}
+    list("gold",x=>`${x.d} | ${t(x.op)} | ${nm(x.kind)} | ${x.k} | ${x.g}g × ${priceTxt(x.p)} ${x.fee?"+ "+x.fee:""}`)}
+  if(tab=="bk"){
+    h=`<div class="card">${t("bkHint")}<br>
+    <textarea id="bk"></textarea><br>
+    <button onclick="exportData()">${t("export")}</button>
+    <button onclick="importData()">${t("import")}</button></div>`}
   document.getElementById("app").innerHTML=h}
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
