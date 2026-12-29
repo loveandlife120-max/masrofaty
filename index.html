@@ -24,6 +24,14 @@ nav button.on{background:var(--c);color:#fff}
 .gain{color:var(--gain)}.loss{color:var(--loss)}
 textarea{width:95%;height:90px}
 .wrap{overflow-x:auto}
+details.sec{background:var(--card);border-radius:8px;margin:8px 0;border-top:3px solid var(--c)}
+details.sec>summary{padding:10px;font-weight:bold;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"▾";margin-inline-start:8px}
+details.sec[open]>summary::after{content:"▴"}
+.secb{padding:0 10px 10px}
+.sub{padding:6px 0;border-bottom:1px solid var(--line)}
+.fbtn{display:inline-block;padding:8px;margin:3px;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--tx)}
 .zbox{border:2px solid var(--c);border-radius:10px;padding:14px;text-align:center;margin:10px 0}
 .zbox .zl{font-size:16px}
 .zbox .zv{font-size:30px;font-weight:bold;margin:6px 0}
@@ -40,6 +48,7 @@ td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align
 <header>
 <select id="langSel" onchange="setLang(this.value)"><option value="en">English</option><option value="ar">عربي</option><option value="uk">Українська</option></select>
 <select id="colSel" onchange="setColor(this.value)"></select>
+<select id="modeSel" onchange="setMode(this.value)"></select>
 <nav id="nav"></nav>
 </header>
 <section id="app"></section>
@@ -58,7 +67,7 @@ uy:"سنة",um:"شهر",ud:"يوم",
 lists:"تعديل القوائم",listCats:"تصنيفات المصروفات",listIncs:"مصادر المدخلات",listStypes:"أنواع المدخرات",listKinds:"أنواع الدهب",listKarats:"العيارات",
 color:"اللون",c_green:"أخضر",c_blue:"أزرق",c_purple:"بنفسجي",c_orange:"برتقالي",c_red:"أحمر",c_dark:"رمادي غامق",
 pw:"كلمة السر",pwSet:"تعيين كلمة سر",pwChange:"تغيير كلمة السر",pwRemove:"إزالة كلمة السر",pwNew:"اكتب كلمة السر الجديدة",pwEnter:"اكتب كلمة السر",unlock:"فتح",pwWrong:"كلمة السر غلط",pwOn:"كلمة السر مفعّلة",pwOff:"مفيش كلمة سر",pwWarn:"لو نسيتها مفيش طريقة لاسترجاعها. خد نسخة احتياطية.",
-backup:"النسخة الاحتياطية",export:"عرض النسخة الاحتياطية",import:"استرجاع من النص",bkHint:"انسخ النص واحفظه. للاسترجاع الصقه هنا واضغط استرجاع.",
+backup:"النسخة الاحتياطية",export:"عرض النسخة الاحتياطية",import:"إضافة من النص",bkHint:"انسخ النص واحفظه. لإضافة نسخة الصقها هنا واضغط إضافة. اللي على الجهاز مش بيتمسح، والناقص بس بيتضاف.",
 invalid:"نص غير صحيح",
 mode:"المظهر",light:"فاتح",dark:"داكن",month:"الشهر",year:"السنة",allM:"كل الشهور",allY:"كل السنين",
 rangeTitle:"حساب مدة محددة",from:"من",to:"إلى",cat:"التصنيف",allCats:"الكل",count:"عدد العمليات",
@@ -71,7 +80,9 @@ zGrams:"الجرامات المحوّلة لعيار {b}",zNisab:"النصاب",
 zAmount:"مبلغ الزكاة اللي يتخرج",zNone:"مفيش زكاة دلوقتي",zEst:"تقدير لو اتحسب النهارده",zIn:"أو بالجرامات",zPassed:"مرّ الحول",zLeft:"باقي",zBelow:"أقل من النصاب",
 zNoPrice:"سجّل سعر اليوم أو حدّثه من الإنترنت عشان تتحسب القيمة",
 zNote:"النسبة 2.5% بعد مرور سنة هجرية (حوالي 354 يوم) على بلوغ النصاب، وبعد خصم الديون والحاجات الأصلية. حلي الزينة المستعمل لا زكاة فيه عند الجمهور وهو المعتمد عند دار الإفتاء المصرية، وعند الحنفية فيه زكاة. اسأل عالمًا لو عندك شك.",
-sortBy:"الترتيب بالتاريخ",newest:"الأحدث أولًا",oldest:"الأقدم أولًا"},
+sortBy:"الترتيب بالتاريخ",newest:"الأحدث أولًا",oldest:"الأقدم أولًا",
+totals:"الإجماليات",addGold:"إضافة عملية دهب",byKarat:"تفاصيل الأعيرة",history:"سجل العمليات",
+saveFile:"حفظ نسخة (ملف)",shareFile:"مشاركة النسخة",openFile:"فتح نسخة",restoreAsk:"هتتضاف العمليات الناقصة من الملف، والموجود على الجهاز ده هيفضل زي ما هو. أكمل؟",mergeDone:"اتضاف {n} عملية"},
 en:{home:"Home",inc:"Income",exp:"Expenses",sav:"Savings",gold:"Gold",set:"Settings",
 amount:"Amount",add:"Add",date:"Date",note:"Note",del:"Delete",edit:"Edit",confirmDel:"Delete this?",
 name:"Enter the name",nameAr:"Name in Arabic",nameEn:"Name in English",nameUk:"Name in Ukrainian",newkarat:"New karat",
@@ -85,7 +96,7 @@ uy:"y",um:"m",ud:"d",
 lists:"Edit lists",listCats:"Expense categories",listIncs:"Income sources",listStypes:"Savings types",listKinds:"Gold types",listKarats:"Karats",
 color:"Color",c_green:"Green",c_blue:"Blue",c_purple:"Purple",c_orange:"Orange",c_red:"Red",c_dark:"Dark grey",
 pw:"Password",pwSet:"Set password",pwChange:"Change password",pwRemove:"Remove password",pwNew:"Enter the new password",pwEnter:"Enter password",unlock:"Unlock",pwWrong:"Wrong password",pwOn:"Password is on",pwOff:"No password",pwWarn:"If you forget it, it cannot be recovered. Keep a backup.",
-backup:"Backup",export:"Show backup text",import:"Restore from text",bkHint:"Copy the text and keep it. To restore, paste it here and press Restore.",
+backup:"Backup",export:"Show backup text",import:"Add from text",bkHint:"Copy the text and keep it. To add a backup, paste it here and press Add. Nothing on this device is deleted, only missing entries are added.",
 invalid:"Invalid text",
 mode:"Appearance",light:"Light",dark:"Dark",month:"Month",year:"Year",allM:"All months",allY:"All years",
 rangeTitle:"Custom period total",from:"From",to:"To",cat:"Category",allCats:"All",count:"Entries",
@@ -98,7 +109,9 @@ zGrams:"Grams converted to {b}K",zNisab:"Nisab",zEq:"Total after conversion",zSi
 zAmount:"Zakat amount to pay",zNone:"No zakat due now",zEst:"Estimate if calculated today",zIn:"or in grams",zPassed:"Lunar year completed",zLeft:"left",zBelow:"Below nisab",
 zNoPrice:"Enter today's price or update it from the internet to calculate the value",
 zNote:"Rate 2.5% after one lunar year (about 354 days) since reaching nisab, after debts and basic needs. Worn jewelry: the majority view, followed by Egypt's Dar al-Ifta, is no zakat; the Hanafis differ. Ask a scholar if unsure.",
-sortBy:"Sort by date",newest:"Newest first",oldest:"Oldest first"},
+sortBy:"Sort by date",newest:"Newest first",oldest:"Oldest first",
+totals:"Totals",addGold:"Add gold entry",byKarat:"Details by karat",history:"History",
+saveFile:"Save backup file",shareFile:"Share backup",openFile:"Open backup file",restoreAsk:"Missing entries from the file will be added. Existing data on this device stays. Continue?",mergeDone:"{n} entries added"},
 uk:{home:"Головна",inc:"Доходи",exp:"Витрати",sav:"Заощадження",gold:"Золото",set:"Налаштування",
 amount:"Сума",add:"Додати",date:"Дата",note:"Примітка",del:"Видалити",edit:"Змінити",confirmDel:"Видалити?",
 name:"Введіть назву",nameAr:"Назва арабською",nameEn:"Назва англійською",nameUk:"Назва українською",newkarat:"Нова проба",
@@ -112,7 +125,7 @@ uy:"р.",um:"міс.",ud:"дн.",
 lists:"Редагувати списки",listCats:"Категорії витрат",listIncs:"Джерела доходів",listStypes:"Типи заощаджень",listKinds:"Типи золота",listKarats:"Проби",
 color:"Колір",c_green:"Зелений",c_blue:"Синій",c_purple:"Фіолетовий",c_orange:"Помаранчевий",c_red:"Червоний",c_dark:"Темно-сірий",
 pw:"Пароль",pwSet:"Встановити пароль",pwChange:"Змінити пароль",pwRemove:"Видалити пароль",pwNew:"Введіть новий пароль",pwEnter:"Введіть пароль",unlock:"Відкрити",pwWrong:"Невірний пароль",pwOn:"Пароль увімкнено",pwOff:"Пароля немає",pwWarn:"Якщо забудете, відновити не вдасться. Збережіть резервну копію.",
-backup:"Резервна копія",export:"Показати текст копії",import:"Відновити з тексту",bkHint:"Скопіюйте текст і збережіть його. Щоб відновити, вставте його сюди й натисніть «Відновити».",
+backup:"Резервна копія",export:"Показати текст копії",import:"Додати з тексту",bkHint:"Скопіюйте текст і збережіть його. Щоб додати копію, вставте її сюди й натисніть «Додати». Нічого на цьому пристрої не видаляється, додаються лише відсутні записи.",
 invalid:"Невірний текст",
 mode:"Вигляд",light:"Світлий",dark:"Темний",month:"Місяць",year:"Рік",allM:"Усі місяці",allY:"Усі роки",
 rangeTitle:"Підсумок за період",from:"Від",to:"До",cat:"Категорія",allCats:"Усі",count:"Записів",
@@ -125,7 +138,9 @@ zGrams:"Грами, переведені в {b}K",zNisab:"Нісаб",zEq:"Ра�
 zAmount:"Сума закяту до сплати",zNone:"Закят зараз не сплачується",zEst:"Орієнтовно на сьогодні",zIn:"або у грамах",zPassed:"Лунарний рік минув",zLeft:"залишилось",zBelow:"Нижче нісабу",
 zNoPrice:"Введіть сьогоднішню ціну або оновіть з інтернету, щоб розрахувати вартість",
 zNote:"Ставка 2,5% після одного лунарного року (близько 354 днів) від досягнення нісабу, після віднімання боргів і основних потреб. Прикраси для носіння: за думкою більшості (її дотримується Дар аль-Іфта Єгипту) закят не сплачується; ханафіти мають іншу думку. Якщо сумніваєтесь, запитайте вченого.",
-sortBy:"Сортувати за датою",newest:"Спочатку нові",oldest:"Спочатку старі"}};
+sortBy:"Сортувати за датою",newest:"Спочатку нові",oldest:"Спочатку старі",
+totals:"Підсумки",addGold:"Додати запис золота",byKarat:"Деталі за пробами",history:"Історія",
+saveFile:"Зберегти файл копії",shareFile:"Поділитися копією",openFile:"Відкрити файл копії",restoreAsk:"Відсутні записи з файлу буде додано. Наявні дані на цьому пристрої залишаться. Продовжити?",mergeDone:"Додано записів: {n}"}};
 
 const DEF={
 cats:[["مشتريات غذائية","Groceries","Продукти"],["أكل من بره","Eating out","Кафе та ресторани"],["ملابس","Clothes","Одяг"],["أدوية","Medicine","Ліки"],["مستلزمات منزلية","Household","Товари для дому"],["مستلزمات طبية","Medical supplies","Медичні товари"],["ترفيه","Entertainment","Розваги"],["فواتير","Bills","Рахунки"]],
@@ -143,7 +158,7 @@ function norm(v,key){
   return f?{ar:f[0],en:f[1],uk:f[2]}:{ar:v,en:v,uk:v}}
 
 let D=JSON.parse(localStorage.getItem("d")||"null")||{lang:"en"};
-D.lang=D.lang||"en";D.color=D.color||"green";D.mode=D.mode||"light";D.budget=D.budget||{};D.adj=D.adj||0;D.feat=Object.assign({edit:true,search:false,budget:false,chart:false,csv:false,auto:true},D.feat||{});D.gcur=D.gcur||"EGP";D.sort=D.sort||"desc";D.zk=D.zk||{};D.zdebt=D.zdebt||{};D.zbasis=D.zbasis||21;D.now=D.now||{};
+D.lang=D.lang||"en";D.color=D.color||"green";D.mode=D.mode||"light";D.budget=D.budget||{};D.adj=D.adj||0;D.feat=Object.assign({edit:true,search:false,budget:false,chart:false,csv:false,auto:true},D.feat||{});D.gcur=D.gcur||"EGP";D.sort=D.sort||"desc";D.zk=D.zk||{};D.zdebt=D.zdebt||{};D.zbasis=D.zbasis||21;D.open=D.open||{};D.now=D.now||{};
 ["cats","incs","stypes","kinds"].forEach(k=>{D[k]=D[k]?D[k].map(v=>norm(v,k)):mk(DEF[k])});
 D.karats=D.karats||[24,21,18];
 ["inc","exp","sav","gold"].forEach(k=>D[k]=D[k]||[]);
@@ -255,6 +270,9 @@ async function fetchGold(){
     save();render();return true}
   catch(e){return false}}
 async function updGold(){if(!(await fetchGold()))alert(t("failed"))}
+function setOpen(k,v){if(D.open[k]!==v){D.open[k]=v;save()}}
+const sec=(k,title,body,def,extra)=>{const o=D.open[k]!==undefined?D.open[k]:def;return `<details class="sec" ${o?"open":""} ontoggle="setOpen('${k}',this.open)"><summary><span>${title}</span>${extra||""}</summary><div class="secb">${body}</div></details>`};
+const plus=fn=>`<button onclick="event.preventDefault();event.stopPropagation();${fn}">+</button>`;
 function setSort(v){D.sort=v;save();render()}
 function setZk(i,v){D.zk[D.kinds[i].ar]=v;save();render()}
 function setZb(v){D.zbasis=+v;save();render()}
@@ -316,11 +334,56 @@ function listHTML(l){
     .filter(({x})=>(!ql||((x.n||"")+" "+nm(x.c)+" "+x.a).toLowerCase().includes(ql))&&(S.c===""||(lst[+S.c]&&x.c.ar==lst[+S.c].ar)))
     .sort(cmpDate)
     .map(({x,i})=>`<div class="card">${txRow(x)} ${D.feat.edit?`<button onclick="editTx('${l}',${i})">${t("edit")}</button>`:""}<button onclick="del('${l}',${i})">${t("del")}</button></div>`).join("")}
+const bkName=()=>"budget-"+today();
+function saveFile(){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));
+  a.download=bkName()+".json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function shareFile(){
+  const s=JSON.stringify(D);
+  const files=[new File([s],bkName()+".json",{type:"application/json"}),new File([s],bkName()+".txt",{type:"text/plain"})];
+  try{
+    for(const f of files){
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Budget backup"});return}}
+    if(navigator.share)await navigator.share({title:"Budget backup",text:s});
+    else saveFile()}
+  catch(e){}}
+function mergeData(x){
+  let n=0;
+  const cn=c=>c&&typeof c=="object"?c.ar:c;
+  const sig={
+    inc:e=>[e.d,e.a,e.cur||"EGP",cn(e.c),e.n||""].join("|"),
+    exp:e=>[e.d,e.a,e.cur||"EGP",cn(e.c),e.n||""].join("|"),
+    sav:e=>[e.d,e.a,e.cur||"EGP",cn(e.c),e.n||""].join("|"),
+    gold:e=>[e.op,e.d,e.k,e.g,e.q||1,cn(e.kind),JSON.stringify(e.p)].join("|")};
+  ["inc","exp","sav","gold"].forEach(l=>{
+    const cnt={};
+    D[l].forEach(e=>{const s=sig[l](e);cnt[s]=(cnt[s]||0)+1});
+    (x[l]||[]).forEach(e=>{const s=sig[l](e);if(cnt[s]>0)cnt[s]--;else{D[l].push(e);n++}})});
+  ["cats","incs","stypes","kinds"].forEach(k=>{
+    (x[k]||[]).forEach(v=>{const a=cn(v);if(!D[k].some(o=>o.ar==a))D[k].push(typeof v=="object"?v:{ar:v,en:v,uk:v})})});
+  (x.karats||[]).forEach(k=>{if(!D.karats.includes(k))D.karats.push(k)});
+  Object.keys(x.budget||{}).forEach(k=>{if(D.budget[k]==null)D.budget[k]=x.budget[k]});
+  Object.keys(x.zk||{}).forEach(k=>{if(D.zk[k]===undefined)D.zk[k]=x.zk[k]});
+  Object.keys(x.zdebt||{}).forEach(k=>{if(D.zdebt[k]==null)D.zdebt[k]=x.zdebt[k]});
+  Object.keys(x.now||{}).forEach(k=>{if(!D.now[k]||(x.now[k].d||"")>(D.now[k].d||""))D.now[k]=x.now[k]});
+  save();return n}
+function applyBackup(x){
+  if(x&&Array.isArray(x.gold)&&Array.isArray(x.exp)){
+    if(confirm(t("restoreAsk"))){const n=mergeData(x);alert(fill(t("mergeDone"),{n:n}));location.reload()}}
+  else alert(t("invalid"))}
+function openFile(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{applyBackup(JSON.parse(e.target.result))}
+    catch(err){alert(t("invalid"))}
+    inp.value=""};
+  r.readAsText(f)}
 function exportData(){document.getElementById("bk").value=JSON.stringify(D)}
 function importData(){
-  try{const x=JSON.parse(val("bk"));
-    if(x&&Array.isArray(x.gold)&&Array.isArray(x.exp)){D=x;save();location.reload()}
-    else alert(t("invalid"))}
+  try{applyBackup(JSON.parse(val("bk")))}
   catch(e){alert(t("invalid"))}}
 
 function dur(d,now){
@@ -388,10 +451,10 @@ function goldTotals(cur){
 function goldSummary(cur){
   const {rows,T0}=goldTotals(cur);
   const c=(v,cl)=>v?`<span class="${cl}">${v.toFixed(2)}</span>`:"-";
-  return `<div class="card"><div>${t("showIn")}: <select onchange="setCur(this.value)">${CU.map(x=>`<option ${x==cur?"selected":""}>${x}</option>`).join("")}</select></div>
+  return `<div>${t("showIn")}: <select onchange="setCur(this.value)">${CU.map(x=>`<option ${x==cur?"selected":""}>${x}</option>`).join("")}</select></div>
   <div class="wrap"><table><tr><th>${t("karat")}</th><th>${t("tg")}</th><th>${t("tp")} ${cur}</th><th>${t("tProfit")}</th><th>${t("tLoss")}</th></tr>`+
   rows.map(r=>`<tr><td>${r.k}</td><td>${r.g.toFixed(2)}</td><td>${r.price?r.price.toFixed(2):"-"}</td><td>${c(r.pr,"gain")}</td><td>${c(r.ls,"loss")}</td></tr>`).join("")+
-  `<tr><td><b>${t("allCats")}</b></td><td><b>${T0.g.toFixed(2)}</b><br><small>${t("eq24")}</small></td><td><b>${T0.price?T0.price.toFixed(2):"-"}</b></td><td>${c(T0.pr,"gain")}</td><td>${c(T0.ls,"loss")}</td></tr></table></div></div>`}
+  `<tr><td><b>${t("allCats")}</b></td><td><b>${T0.g.toFixed(2)}</b><br><small>${t("eq24")}</small></td><td><b>${T0.price?T0.price.toFixed(2):"-"}</b></td><td>${c(T0.pr,"gain")}</td><td>${c(T0.ls,"loss")}</td></tr></table></div>`}
 
 function zakatCard(cur){
   const B=D.zbasis==24?24:21;
@@ -414,27 +477,25 @@ function zakatCard(cur){
     info=`<div>${t("zSince")}: <b>${since}</b></div><div>${t("zDueOn")}: <b>${isoD(due)}</b> (${n>0?t("zLeft")+" "+n+" "+t("zDays"):t("zPassed")})</div>`;
     box=n>0?`<div class="zl">${t("zEst")}</div><div class="zv">${zs}</div><div class="zl">${t("zDueOn")}: ${isoD(due)}</div>`
       :`<div class="zl">${t("zAmount")}</div><div class="zv">${zs}</div>${ok?`<div class="zl">${t("zIn")}: ${(0.025*eff).toFixed(2)} g (${B}K)</div>`:""}`}
-  return `<div class="card"><b>${t("zakat")}</b><br>
-  ${t("zBasis")}: <select onchange="setZb(this.value)"><option value="21" ${B==21?"selected":""}>${t("zb21")}</option><option value="24" ${B==24?"selected":""}>${t("zb24")}</option></select><br>
+  return `${t("zBasis")}: <select onchange="setZb(this.value)"><option value="21" ${B==21?"selected":""}>${t("zb21")}</option><option value="24" ${B==24?"selected":""}>${t("zb24")}</option></select><br>
   ${t("zCount")}: `+D.kinds.map((k,i)=>`<label><input type="checkbox" ${zOn(k)?"checked":""} onchange="setZk(${i},this.checked)"> ${nm(k)}</label>`).join("")+
   `${t("zDebt")} (${cur}): <input type="number" step="0.01" style="width:120px" value="${debt||""}" onchange="setZd(this.value)">
   <div class="wrap"><table><tr><th>${t("karat")}</th><th>${t("tg")}</th><th></th><th>${fill(t("zGrams"),{b:B})}</th></tr>${rows}
   <tr><td colspan="3"><b>${t("zEq")}</b></td><td><b>${bal.toFixed(2)}</b></td></tr>
   <tr><td colspan="3">${t("zNisab")}</td><td>85</td></tr>
   ${ok?`<tr><td colspan="3">${t("zValue")} ${cur}</td><td>${value.toFixed(2)}</td></tr>`:""}</table></div>
-  ${info}<div class="zbox">${box}</div><small>${t("zNote")}</small></div>`}
+  ${info}<div class="zbox">${box}</div><small>${t("zNote")}</small>`}
 
 function goldTab(){
   const cur=D.gcur;
-  let h=goldSummary(cur)+zakatCard(cur)+`
-  <div class="card"><b>${t("nowPrice")}</b><br>
-  <button onclick="updGold()">${t("autoUpd")}</button><br>
+  const G=goldTotals(cur),net=G.T0.pr-G.T0.ls;
+  const netTxt=`<span class="${net>=0?"gain":"loss"}">${net>=0?t("tProfit"):t("tLoss")}: ${Math.abs(net).toFixed(2)} ${cur}${G.T0.price?" ("+(net/G.T0.price*100).toFixed(1)+"%)":""}</span>`;
+  const nowBody=`<button onclick="updGold()">${t("autoUpd")}</button><br>
   <select id="nk">${optsV(D.karats)}</select>
   ${priceInputs("n","g")}
   <button onclick="setNow()">${t("updatePrice")}</button><br>`+
-  D.karats.filter(k=>D.now[k]).map(k=>{const o=D.now[k];return `${t("karat")} ${k}: ${CU.filter(c=>o[c]).map(c=>o[c]+" "+c).join(" / ")} (${t("asOf")} ${o.d})`}).join("<br>")+`</div>
-  <div class="card">
-  <select id="op"><option value="buy">${t("buy")}</option><option value="sell">${t("sell")}</option></select>
+  D.karats.filter(k=>D.now[k]).map(k=>{const o=D.now[k];return `${t("karat")} ${k}: ${CU.filter(c=>o[c]).map(c=>o[c]+" "+c).join(" / ")} (${t("asOf")} ${o.d})`}).join("<br>");
+  const addBody=`<select id="op"><option value="buy">${t("buy")}</option><option value="sell">${t("sell")}</option></select>
   <select id="kind">${optsN(D.kinds)}</select>
   <select id="k">${optsV(D.karats)}</select>
   <input id="g" type="number" step="0.01" inputmode="decimal" placeholder="${t("grams")}">
@@ -442,24 +503,27 @@ function goldTab(){
   <select id="pm" onchange="setPM(this.value)"><option value="g" ${pm=="g"?"selected":""}>${t("modeG")}</option><option value="t" ${pm=="t"?"selected":""}>${t("modeT")}</option></select>
   ${priceInputs("p",pm)}
   <input id="d" type="date" value="${today()}">
-  <button onclick="addGold()">${t("add")}</button></div>`;
-  h+=D.karats.map(k=>{
+  <button onclick="addGold()">${t("add")}</button>`;
+  const karatBody=D.karats.map(k=>{
     const g=goldStats(k,cur),now=nowP(k,cur);
     const kinds=Object.entries(g.kinds).map(([n,v])=>`${n}: ${v.toFixed(2)} g`).join(" | ");
-    return `<div class="card"><b>${t("karat")} ${k}</b><br>${t("left")}: ${g.left.toFixed(2)} g<br>${kinds}<br>
+    return `<div class="sub"><b>${t("karat")} ${k}</b><br>${t("left")}: ${g.left.toFixed(2)} g<br>${kinds}<br>
     ${t("avg")}: ${fmt(g.bg?g.avg:null)} ${cur}<br>
     ${t("nowP")}: ${now?now.toFixed(2)+" "+cur:t("noNow")}<br>
     ${t("profit")}: ${gainCell(g.unreal)} | ${t("loss")}: ${lossCell(g.unreal)}</div>`}).join("");
   const rows=D.gold.map((x,i)=>({x:x,i:i})).sort(cmpDate);
-  const G=goldTotals(cur),net=G.T0.pr-G.T0.ls;
-  h+=`<div class="card big ${net>=0?"gain":"loss"}">${net>=0?t("tProfit"):t("tLoss")}: ${Math.abs(net).toFixed(2)} ${cur}${G.T0.price?" ("+(net/G.T0.price*100).toFixed(1)+"%)":""}</div>`+sortSel();
-  h+=`<div class="wrap"><table><tr><th>${t("date")}</th><th>${t("dur")}</th><th></th><th>${t("kind")}</th><th>${t("karat")}</th><th>${t("grams")}</th><th>${t("units")}</th><th>${t("tg")}</th><th>${t("pg")} ${cur}</th><th>${t("tot")} ${cur}</th><th>${t("valueNow")}</th><th>${t("profit")}</th><th>${t("loss")}</th><th>%</th><th></th></tr>`+
+  const tabBody=sortSel()+`<div class="wrap"><table><tr><th>${t("date")}</th><th>${t("dur")}</th><th></th><th>${t("kind")}</th><th>${t("karat")}</th><th>${t("grams")}</th><th>${t("units")}</th><th>${t("tg")}</th><th>${t("pg")} ${cur}</th><th>${t("tot")} ${cur}</th><th>${t("valueNow")}</th><th>${t("profit")}</th><th>${t("loss")}</th><th>%</th><th></th></tr>`+
   rows.map(({x,i})=>{
     const q=x.q||1,e=x.g*q,p=x.p[cur],tot=p?e*p:null,now=nowP(x.k,cur),v=now?e*now:null;
     const pl=(x.op=="buy"&&tot&&v)?v-tot:null;
     const pc=pl!=null?pl/tot*100:null;
     return `<tr><td>${x.d||""}</td><td>${x.op=="buy"?dur(x.d):""}</td><td>${t(x.op)}</td><td>${nm(x.kind)}</td><td>${x.k}</td><td>${x.g}</td><td>${q}</td><td>${e.toFixed(2)}</td><td>${fmt(p||null)}</td><td>${fmt(tot)}</td><td>${x.op=="buy"?fmt(v):"-"}</td><td>${gainCell(pl)}</td><td>${lossCell(pl)}</td><td>${pc==null?"-":plCell(pc)}</td><td><button onclick="del('gold',${i})">${t("del")}</button></td></tr>`}).join("")+`</table></div>`;
-  return h}
+  return sec("g_sum",t("totals"),goldSummary(cur),true)+
+    sec("g_zak",t("zakat"),zakatCard(cur),false)+
+    sec("g_now",t("nowPrice"),nowBody,false)+
+    sec("g_add",t("addGold"),addBody,true)+
+    sec("g_karat",t("byKarat"),karatBody,false)+
+    sec("g_tab",t("history"),tabBody,false,netTxt)}
 
 function txTab(l,listName){
   let h=txForm(l,listName);
@@ -467,13 +531,13 @@ function txTab(l,listName){
     const m=today().slice(0,7),rows=D.cats.filter(c=>D.budget[c.ar]).map(c=>{
       const sp=D.exp.filter(x=>x.cur=="EGP"&&(x.d||"").slice(0,7)==m&&x.c.ar==c.ar).reduce((s,x)=>s+x.a,0),b=D.budget[c.ar];
       return `<div>${nm(c)}: ${sp.toFixed(0)} / ${b}<div class="bar ${sp>b?"over":""}"><i style="width:${Math.min(100,sp/b*100)}%"></i></div></div>`}).join("");
-    if(rows)h+=`<div class="card"><b>${t("budgetOf")}</b>${rows}</div>`}
+    if(rows)h+=sec("t_budget",t("budgetOf"),rows,false)}
   if(l=="exp"&&D.feat.chart){
     const s=H.exp,by={};
     D.exp.filter(x=>x.cur==CC&&inP(x.d,s.y,s.m)).forEach(x=>{const n=nm(x.c);by[n]=(by[n]||0)+x.a});
     const es=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=es.length?es[0][1]:1;
-    h+=`<div class="card"><b>${t("chartTitle")}</b> <select onchange="CC=this.value;render()">${CU.map(c=>`<option ${c==CC?"selected":""}>${c}</option>`).join("")}</select>`+
-    es.map(([n,v])=>`<div>${n}: ${v.toFixed(2)}<div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join("")+`</div>`}
+    h+=sec("t_chart",t("chartTitle"),`<select onchange="CC=this.value;render()">${CU.map(c=>`<option ${c==CC?"selected":""}>${c}</option>`).join("")}</select>`+
+    es.map(([n,v])=>`<div>${n}: ${v.toFixed(2)}<div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join(""),false)}
   if(D.feat.search)h+=`<div class="card"><input oninput="setQ(this.value)" placeholder="${t("search")}" value="${S.q.replace(/"/g,"&quot;")}"><select onchange="setSC(this.value)"><option value="">${t("allCats")}</option>${D[listName].map((x,i)=>`<option value="${i}" ${S.c===String(i)?"selected":""}>${nm(x)}</option>`).join("")}</select></div>`;
   return h+sortSel()+`<div id="lst">${listHTML(l)}</div>`}
 
@@ -491,32 +555,31 @@ function rangeCard(){
   const ln=LISTOF[R.t],lst=D[ln];
   const f=x=>(x.d||"")>=R.from&&(x.d||"")<=R.to&&(R.c===""||(lst[+R.c]&&x.c.ar==lst[+R.c].ar));
   const n=D[R.t].filter(f).length;
-  return `<div class="card"><b>${t("rangeTitle")}</b><br>
-  <select onchange="setR('t',this.value)">${["inc","exp","sav"].map(k=>`<option value="${k}" ${R.t==k?"selected":""}>${t(k)}</option>`).join("")}</select>
+  return sec("h_range",t("rangeTitle"),`<select onchange="setR('t',this.value)">${["inc","exp","sav"].map(k=>`<option value="${k}" ${R.t==k?"selected":""}>${t(k)}</option>`).join("")}</select>
   <select onchange="setR('c',this.value)"><option value="">${t("allCats")}</option>${lst.map((x,i)=>`<option value="${i}" ${R.c===String(i)?"selected":""}>${nm(x)}</option>`).join("")}</select><br>
   ${t("from")} <input type="date" value="${R.from}" onchange="setR('from',this.value)">
   ${t("to")} <input type="date" value="${R.to}" onchange="setR('to',this.value)">
   <div class="big">${t("tot")}: ${sumTxt(R.t,f)}</div>
-  <div>${t("count")}: ${n}</div></div>`}
+  <div>${t("count")}: ${n}</div>`,false)}
 
 function settingsTab(){
   const defs=[["cats","listCats"],["incs","listIncs"],["stypes","listStypes"],["kinds","listKinds"]];
   const fl=["edit","search","budget","chart","csv","auto"];
-  let h=`<div class="card"><b>${t("features")}</b>`+fl.map(k=>`<label><input type="checkbox" ${D.feat[k]?"checked":""} onchange="setFeat('${k}',this.checked)"> ${t("f_"+k)}</label>`).join("")+
-    (D.feat.auto?`<div>${t("adj")}: <input type="number" step="0.1" style="width:90px" value="${D.adj}" onchange="D.adj=+this.value||0;save()"><br>${t("adjHint")}</div>`:"")+`</div>`;
-  h+=`<h3>${t("lists")}</h3>`+defs.map(([ln,lab])=>`<div class="card"><b>${t(lab)}</b> <button onclick="addItem('${ln}')">+</button>`+
-    D[ln].map((x,i)=>`<div><button onclick="mv('${ln}',${i},-1)">▲</button><button onclick="mv('${ln}',${i},1)">▼</button> ${nm(x)} <button onclick="editItem('${ln}',${i})">${t("edit")}</button><button onclick="delItem('${ln}',${i})">${t("del")}</button>${ln=="cats"&&D.feat.budget?` <button onclick="setBudget(${i})">${t("budget")}${D.budget[x.ar]?": "+D.budget[x.ar]:""}</button>`:""}</div>`).join("")+`</div>`).join("");
-  h+=`<div class="card"><b>${t("listKarats")}</b> <button onclick="addKarat()">+</button>`+
-    D.karats.map((k,i)=>`<div><button onclick="mv('karats',${i},-1)">▲</button><button onclick="mv('karats',${i},1)">▼</button> ${k} <button onclick="editKarat(${i})">${t("edit")}</button><button onclick="delKarat(${i})">${t("del")}</button></div>`).join("")+`</div>`;
+  const feat=fl.map(k=>`<label><input type="checkbox" ${D.feat[k]?"checked":""} onchange="setFeat('${k}',this.checked)"> ${t("f_"+k)}</label>`).join("")+
+    (D.feat.auto?`<div>${t("adj")}: <input type="number" step="0.1" style="width:90px" value="${D.adj}" onchange="D.adj=+this.value||0;save()"><br>${t("adjHint")}</div>`:"");
+  let h=sec("s_feat",t("features"),feat,false);
+  defs.forEach(([ln,lab])=>{
+    h+=sec("s_"+ln,t(lab),D[ln].map((x,i)=>`<div class="sub"><button onclick="mv('${ln}',${i},-1)">▲</button><button onclick="mv('${ln}',${i},1)">▼</button> ${nm(x)} <button onclick="editItem('${ln}',${i})">${t("edit")}</button><button onclick="delItem('${ln}',${i})">${t("del")}</button>${ln=="cats"&&D.feat.budget?` <button onclick="setBudget(${i})">${t("budget")}${D.budget[x.ar]?": "+D.budget[x.ar]:""}</button>`:""}</div>`).join(""),false,plus(`addItem('${ln}')`))});
+  h+=sec("s_karats",t("listKarats"),D.karats.map((k,i)=>`<div class="sub"><button onclick="mv('karats',${i},-1)">▲</button><button onclick="mv('karats',${i},1)">▼</button> ${k} <button onclick="editKarat(${i})">${t("edit")}</button><button onclick="delKarat(${i})">${t("del")}</button></div>`).join(""),false,plus("addKarat()"));
   const has=!!localStorage.getItem("pwh");
-  h+=`<div class="card"><b>${t("pw")}</b>: ${has?t("pwOn"):t("pwOff")}<br>
+  h+=sec("s_pw",t("pw"),`${has?t("pwOn"):t("pwOff")}<br>
   <button onclick="setPw()">${has?t("pwChange"):t("pwSet")}</button>
-  ${has?`<button onclick="removePw()">${t("pwRemove")}</button>`:""}<br>${t("pwWarn")}</div>`;
-  h+=`<div class="card"><b>${t("backup")}</b><br>${t("bkHint")}<br>
+  ${has?`<button onclick="removePw()">${t("pwRemove")}</button>`:""}<br>${t("pwWarn")}`,false);
+  h+=sec("s_bk",t("backup"),`<button onclick="saveFile()">${t("saveFile")}</button><button onclick="shareFile()">${t("shareFile")}</button><label class="fbtn">${t("openFile")}<input type="file" accept=".json,.txt,application/json,text/plain" onchange="openFile(this)" hidden></label><br>${t("bkHint")}<br>
   <textarea id="bk"></textarea><br>
   <button onclick="exportData()">${t("export")}</button>
   <button onclick="importData()">${t("import")}</button>
-  ${D.feat.csv?`<button onclick="exportCSV()">${t("f_csv")}</button>`:""}</div>`;
+  ${D.feat.csv?`<button onclick="exportCSV()">${t("f_csv")}</button>`:""}`,false);
   return h}
 
 function render(){
@@ -527,6 +590,7 @@ function render(){
   const col=THEMES[D.color]||THEMES.green;
   document.documentElement.style.setProperty("--c",col);
   document.querySelector('meta[name="theme-color"]').setAttribute("content",col);
+  document.getElementById("modeSel").innerHTML=["light","dark"].map(k=>`<option value="${k}" ${D.mode==k?"selected":""}>${t(k)}</option>`).join("");
   document.getElementById("colSel").innerHTML=Object.keys(THEMES).map(k=>`<option value="${k}" ${k==D.color?"selected":""}>${t("c_"+k)}</option>`).join("");
   if(!unlocked){
     document.getElementById("nav").innerHTML="";
@@ -535,8 +599,7 @@ function render(){
   document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","set"].map(k=>`<button class="${k==tab?"on":""}" onclick="go('${k}')">${t(k)}</button>`).join("");
   let h="";
   if(tab=="home"){
-    h=`<div class="card">${t("mode")}: <select onchange="setMode(this.value)"><option value="light" ${D.mode=="light"?"selected":""}>${t("light")}</option><option value="dark" ${D.mode=="dark"?"selected":""}>${t("dark")}</option></select></div>`+
-    homeCard("inc")+homeCard("exp")+homeCard("sav")+rangeCard()}
+    h=homeCard("inc")+homeCard("exp")+homeCard("sav")+rangeCard()}
   if(tab=="inc")h=txTab("inc","incs");
   if(tab=="exp")h=txTab("exp","cats");
   if(tab=="sav")h=txTab("sav","stypes");
