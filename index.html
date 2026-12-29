@@ -24,6 +24,9 @@ nav button.on{background:var(--c);color:#fff}
 .gain{color:var(--gain)}.loss{color:var(--loss)}
 textarea{width:95%;height:90px}
 .wrap{overflow-x:auto}
+.zbox{border:2px solid var(--c);border-radius:10px;padding:14px;text-align:center;margin:10px 0}
+.zbox .zl{font-size:16px}
+.zbox .zv{font-size:30px;font-weight:bold;margin:6px 0}
 .bar{height:8px;background:var(--line);border-radius:4px;margin:2px 0 6px}
 .bar>i{display:block;height:8px;border-radius:4px;background:var(--c)}
 .over>i{background:var(--loss)}
@@ -64,9 +67,8 @@ features:"مميزات اختيارية",f_edit:"تعديل العمليات",f_
 search:"بحث",budget:"الميزانية",setBudget:"حدد الميزانية (جنيه)",budgetOf:"ميزانية هذا الشهر (جنيه)",chartTitle:"المصروفات حسب التصنيف (الفترة من الرئيسية)",editAmt:"المبلغ الجديد",editDate:"التاريخ الجديد (YYYY-MM-DD)",
 tp:"السعر الإجمالي",tProfit:"إجمالي الربح",tLoss:"إجمالي الخسارة",eq24:"مكافئ عيار 24",
 zakat:"زكاة الدهب",zBasis:"النصاب على أساس",zb21:"85 جرام عيار 21 (دار الإفتاء المصرية)",zb24:"85 جرام ذهب خالص عيار 24",zCount:"يدخل في حساب الزكاة",zDebt:"ديون تُخصم",
-zBelow:"أقل من النصاب فلا زكاة الآن. المحسوب {a} جرام من {b} جرام.",
-zWait:"بلغت النصاب بتاريخ {s}. الحول يتم في {e} (باقي {n} يوم). المبلغ التقريبي لو اتحسب النهارده: {z}.",
-zDue:"الزكاة واجبة (مرّ حول على النصاب من {s}). المقدار 2.5%: {z}، أو {g} جرام عيار {b}.",
+zGrams:"الجرامات المحوّلة لعيار {b}",zNisab:"النصاب",zEq:"الإجمالي بعد التحويل",zSince:"بلغت النصاب بتاريخ",zDueOn:"موعد الزكاة",zDays:"يوم",zValue:"قيمة الدهب",
+zAmount:"مبلغ الزكاة اللي يتخرج",zNone:"مفيش زكاة دلوقتي",zEst:"تقدير لو اتحسب النهارده",zIn:"أو بالجرامات",zPassed:"مرّ الحول",zLeft:"باقي",zBelow:"أقل من النصاب",
 zNoPrice:"سجّل سعر اليوم أو حدّثه من الإنترنت عشان تتحسب القيمة",
 zNote:"النسبة 2.5% بعد مرور سنة هجرية (حوالي 354 يوم) على بلوغ النصاب، وبعد خصم الديون والحاجات الأصلية. حلي الزينة المستعمل لا زكاة فيه عند الجمهور وهو المعتمد عند دار الإفتاء المصرية، وعند الحنفية فيه زكاة. اسأل عالمًا لو عندك شك.",
 sortBy:"الترتيب بالتاريخ",newest:"الأحدث أولًا",oldest:"الأقدم أولًا"},
@@ -92,9 +94,8 @@ features:"Optional features",f_edit:"Edit entries",f_search:"Search and filter",
 search:"Search",budget:"Budget",setBudget:"Set budget (EGP)",budgetOf:"This month's budget (EGP)",chartTitle:"Expenses by category (period from Home)",editAmt:"New amount",editDate:"New date (YYYY-MM-DD)",
 tp:"Total price",tProfit:"Total profit",tLoss:"Total loss",eq24:"24K equivalent",
 zakat:"Gold zakat",zBasis:"Nisab based on",zb21:"85 g of 21K (Egypt's Dar al-Ifta)",zb24:"85 g of pure 24K gold",zCount:"Counted in zakat",zDebt:"Debts to deduct",
-zBelow:"Below nisab, no zakat now. Counted {a} g of {b} g needed.",
-zWait:"Nisab reached on {s}. One lunar year completes on {e} ({n} days left). Estimate if calculated today: {z}.",
-zDue:"Zakat is due (a lunar year has passed since {s}). 2.5% = {z}, or {g} g of {b}K gold.",
+zGrams:"Grams converted to {b}K",zNisab:"Nisab",zEq:"Total after conversion",zSince:"Nisab reached on",zDueOn:"Zakat due date",zDays:"days",zValue:"Gold value",
+zAmount:"Zakat amount to pay",zNone:"No zakat due now",zEst:"Estimate if calculated today",zIn:"or in grams",zPassed:"Lunar year completed",zLeft:"left",zBelow:"Below nisab",
 zNoPrice:"Enter today's price or update it from the internet to calculate the value",
 zNote:"Rate 2.5% after one lunar year (about 354 days) since reaching nisab, after debts and basic needs. Worn jewelry: the majority view, followed by Egypt's Dar al-Ifta, is no zakat; the Hanafis differ. Ask a scholar if unsure.",
 sortBy:"Sort by date",newest:"Newest first",oldest:"Oldest first"},
@@ -120,9 +121,8 @@ features:"Додаткові функції",f_edit:"Редагування за
 search:"Пошук",budget:"Бюджет",setBudget:"Встановити бюджет (EGP)",budgetOf:"Бюджет цього місяця (EGP)",chartTitle:"Витрати за категоріями (період з Головної)",editAmt:"Нова сума",editDate:"Нова дата (РРРР-ММ-ДД)",
 tp:"Загальна ціна",tProfit:"Загальний прибуток",tLoss:"Загальний збиток",eq24:"Еквівалент 24K",
 zakat:"Закят на золото",zBasis:"Нісаб на основі",zb21:"85 г золота 21K (Дар аль-Іфта Єгипту)",zb24:"85 г чистого золота 24K",zCount:"Враховується в закяті",zDebt:"Борги для віднімання",
-zBelow:"Нижче нісабу, закят зараз не сплачується. Враховано {a} г із {b} г.",
-zWait:"Нісаб досягнуто {s}. Лунарний рік завершується {e} (залишилось {n} дн.). Орієнтовно за сьогоднішньою ціною: {z}.",
-zDue:"Закят належить до сплати (минув лунарний рік з {s}). 2,5% = {z}, або {g} г золота {b}K.",
+zGrams:"Грами, переведені в {b}K",zNisab:"Нісаб",zEq:"Разом після переведення",zSince:"Нісаб досягнуто",zDueOn:"Дата сплати закяту",zDays:"дн.",zValue:"Вартість золота",
+zAmount:"Сума закяту до сплати",zNone:"Закят зараз не сплачується",zEst:"Орієнтовно на сьогодні",zIn:"або у грамах",zPassed:"Лунарний рік минув",zLeft:"залишилось",zBelow:"Нижче нісабу",
 zNoPrice:"Введіть сьогоднішню ціну або оновіть з інтернету, щоб розрахувати вартість",
 zNote:"Ставка 2,5% після одного лунарного року (близько 354 днів) від досягнення нісабу, після віднімання боргів і основних потреб. Прикраси для носіння: за думкою більшості (її дотримується Дар аль-Іфта Єгипту) закят не сплачується; ханафіти мають іншу думку. Якщо сумніваєтесь, запитайте вченого.",
 sortBy:"Сортувати за датою",newest:"Спочатку нові",oldest:"Спочатку старі"}};
@@ -341,7 +341,7 @@ const nowP=(k,c)=>(D.now[k]&&D.now[k][c])||0;
 const priceFor=(k,c)=>nowP(k,c)||(nowP(24,c)?nowP(24,c)*k/24:0);
 const cmpDate=(a,b)=>((a.x.d||"").localeCompare(b.x.d||"")||a.i-b.i)*(D.sort=="asc"?1:-1);
 const sortSel=()=>`<div>${t("sortBy")}: <select onchange="setSort(this.value)"><option value="desc" ${D.sort!="asc"?"selected":""}>${t("newest")}</option><option value="asc" ${D.sort=="asc"?"selected":""}>${t("oldest")}</option></select></div>`;
-const zOn=k=>D.zk[k.ar]!==undefined?D.zk[k.ar]:k.ar!="مصنوعات";
+const zOn=k=>D.zk[k.ar]!==undefined?D.zk[k.ar]:true;
 const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
 const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 
@@ -404,17 +404,25 @@ function zakatCard(cur){
   let value=0,missing=false;
   Object.keys(byK).forEach(k=>{if(byK[k]>0.0001){const p=priceFor(+k,cur);if(p)value+=byK[k]*p;else missing=true}});
   const debt=D.zdebt[cur]||0,pB=priceFor(B,cur),eff=bal-(pB?debt/pB:0);
-  const net=value-debt,z=(!missing&&value)?(0.025*net).toFixed(2)+" "+cur:t("zNoPrice");
-  let msg;
-  if(eff<85-1e-9)msg=fill(t("zBelow"),{a:Math.max(0,eff).toFixed(2),b:85});
+  const ok=!missing&&value>0,zv=ok?0.025*(value-debt):0,zs=ok?zv.toFixed(2)+" "+cur:t("zNoPrice");
+  const rows=D.karats.filter(k=>byK[k]>0.0001).map(k=>`<tr><td>${k}</td><td>${byK[k].toFixed(2)}</td><td>× ${k}/${B}</td><td>${(byK[k]*k/B).toFixed(2)}</td></tr>`).join("");
+  let info="",box;
+  if(eff<85-1e-9){
+    box=`<div class="zl">${t("zBelow")}</div><div class="zv">${t("zNone")}</div>`}
   else{
     const a=(since||"").split("-").map(Number),due=new Date(a[0],a[1]-1,a[2]+354),td=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()),n=Math.ceil((due-td)/86400000);
-    msg=n>0?fill(t("zWait"),{s:since,e:isoD(due),n:n,z:z}):fill(t("zDue"),{s:since,z:z,g:(0.025*eff).toFixed(2),b:B})}
+    info=`<div>${t("zSince")}: <b>${since}</b></div><div>${t("zDueOn")}: <b>${isoD(due)}</b> (${n>0?t("zLeft")+" "+n+" "+t("zDays"):t("zPassed")})</div>`;
+    box=n>0?`<div class="zl">${t("zEst")}</div><div class="zv">${zs}</div><div class="zl">${t("zDueOn")}: ${isoD(due)}</div>`
+      :`<div class="zl">${t("zAmount")}</div><div class="zv">${zs}</div>${ok?`<div class="zl">${t("zIn")}: ${(0.025*eff).toFixed(2)} g (${B}K)</div>`:""}`}
   return `<div class="card"><b>${t("zakat")}</b><br>
   ${t("zBasis")}: <select onchange="setZb(this.value)"><option value="21" ${B==21?"selected":""}>${t("zb21")}</option><option value="24" ${B==24?"selected":""}>${t("zb24")}</option></select><br>
   ${t("zCount")}: `+D.kinds.map((k,i)=>`<label><input type="checkbox" ${zOn(k)?"checked":""} onchange="setZk(${i},this.checked)"> ${nm(k)}</label>`).join("")+
-  `${t("zDebt")} (${cur}): <input type="number" step="0.01" style="width:120px" value="${debt||""}" onchange="setZd(this.value)"><br>
-  <div class="big">${msg}</div><small>${t("zNote")}</small></div>`}
+  `${t("zDebt")} (${cur}): <input type="number" step="0.01" style="width:120px" value="${debt||""}" onchange="setZd(this.value)">
+  <div class="wrap"><table><tr><th>${t("karat")}</th><th>${t("tg")}</th><th></th><th>${fill(t("zGrams"),{b:B})}</th></tr>${rows}
+  <tr><td colspan="3"><b>${t("zEq")}</b></td><td><b>${bal.toFixed(2)}</b></td></tr>
+  <tr><td colspan="3">${t("zNisab")}</td><td>85</td></tr>
+  ${ok?`<tr><td colspan="3">${t("zValue")} ${cur}</td><td>${value.toFixed(2)}</td></tr>`:""}</table></div>
+  ${info}<div class="zbox">${box}</div><small>${t("zNote")}</small></div>`}
 
 function goldTab(){
   const cur=D.gcur;
