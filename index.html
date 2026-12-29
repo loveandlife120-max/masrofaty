@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مصروفاتي</title>
+<title>Budget</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0a7a2f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="مصروفاتي">
+<meta name="apple-mobile-web-app-title" content="Budget">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--c:#0a7a2f;--bg:#f4f4f4;--card:#fff;--tx:#111;--line:#ccc;--gain:#0a7a2f;--loss:#b00020}
@@ -24,6 +24,10 @@ nav button.on{background:var(--c);color:#fff}
 .gain{color:var(--gain)}.loss{color:var(--loss)}
 textarea{width:95%;height:90px}
 .wrap{overflow-x:auto}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:2px 0 6px}
+.bar>i{display:block;height:8px;border-radius:4px;background:var(--c)}
+.over>i{background:var(--loss)}
+label{display:block;margin:4px 0}
 table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
 th{background:var(--c);color:#fff;padding:6px;white-space:nowrap}
 td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:center}
@@ -31,7 +35,7 @@ td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align
 </head>
 <body>
 <header>
-<select id="langSel" onchange="setLang(this.value)"><option value="ar">عربي</option><option value="en">English</option><option value="uk">Українська</option></select>
+<select id="langSel" onchange="setLang(this.value)"><option value="en">English</option><option value="ar">عربي</option><option value="uk">Українська</option></select>
 <select id="colSel" onchange="setColor(this.value)"></select>
 <nav id="nav"></nav>
 </header>
@@ -41,8 +45,8 @@ const T={
 ar:{home:"الرئيسية",inc:"مدخلات",exp:"مصروفات",sav:"مدخرات",gold:"دهب",set:"الإعدادات",
 amount:"المبلغ",add:"إضافة",date:"التاريخ",note:"ملاحظة",del:"حذف",edit:"تعديل",confirmDel:"متأكد من الحذف؟",
 name:"اكتب الاسم",nameAr:"الاسم بالعربي",nameEn:"الاسم بالإنجليزي",nameUk:"الاسم بالأوكراني",newkarat:"عيار جديد",
-buy:"شراء",sell:"بيع",karat:"العيار",grams:"الجرامات",kind:"النوع",
-pg:"سعر الجرام",pt:"سعر القطعة كلها",modeG:"أكتب سعر الجرام",modeT:"أكتب سعر القطعة أو السبيكة",
+buy:"شراء",sell:"بيع",karat:"العيار",grams:"جرامات الوحدة",kind:"النوع",
+pg:"سعر الجرام",pt:"سعر القطعة الواحدة",modeG:"أكتب سعر الجرام",modeT:"أكتب سعر القطعة أو السبيكة الواحدة",
 tInc:"إجمالي المدخلات",tExp:"إجمالي المصروفات",tSav:"إجمالي التوفير",tot:"الإجمالي",
 left:"المتبقي",avg:"متوسط الشراء",nowP:"سعر اليوم",unreal:"ربح/خسارة حالية",realized:"ربح محقق من البيع",noNow:"سجّل سعر اليوم لهذا العيار",
 nowPrice:"سعر الجرام النهارده",updatePrice:"تحديث السعر",asOf:"بتاريخ",
@@ -54,12 +58,15 @@ pw:"كلمة السر",pwSet:"تعيين كلمة سر",pwChange:"تغيير ك�
 backup:"النسخة الاحتياطية",export:"عرض النسخة الاحتياطية",import:"استرجاع من النص",bkHint:"انسخ النص واحفظه. للاسترجاع الصقه هنا واضغط استرجاع.",
 invalid:"نص غير صحيح",
 mode:"المظهر",light:"فاتح",dark:"داكن",month:"الشهر",year:"السنة",allM:"كل الشهور",allY:"كل السنين",
-rangeTitle:"حساب مدة محددة",from:"من",to:"إلى",cat:"التصنيف",allCats:"الكل",count:"عدد العمليات"},
+rangeTitle:"حساب مدة محددة",from:"من",to:"إلى",cat:"التصنيف",allCats:"الكل",count:"عدد العمليات",
+units:"عدد الوحدات",tg:"مجموع الجرامات",profit:"ربح",loss:"خسارة",autoUpd:"تحديث السعر من الإنترنت",failed:"مقدرتش أجيب السعر. اتأكد من النت.",adj:"تعديل السعر التلقائي بنسبة %",adjHint:"السعر العالمي بيختلف عن سعر السوق عندك. زوّد أو انقص نسبة.",
+features:"مميزات اختيارية",f_edit:"تعديل العمليات",f_search:"بحث وفلتر",f_budget:"ميزانية شهرية لكل تصنيف",f_chart:"رسم بياني بالتصنيف",f_csv:"تصدير CSV",f_auto:"سعر الدهب التلقائي",
+search:"بحث",budget:"الميزانية",setBudget:"حدد الميزانية (جنيه)",budgetOf:"ميزانية هذا الشهر (جنيه)",chartTitle:"المصروفات حسب التصنيف (الفترة من الرئيسية)",editAmt:"المبلغ الجديد",editDate:"التاريخ الجديد (YYYY-MM-DD)"},
 en:{home:"Home",inc:"Income",exp:"Expenses",sav:"Savings",gold:"Gold",set:"Settings",
 amount:"Amount",add:"Add",date:"Date",note:"Note",del:"Delete",edit:"Edit",confirmDel:"Delete this?",
 name:"Enter the name",nameAr:"Name in Arabic",nameEn:"Name in English",nameUk:"Name in Ukrainian",newkarat:"New karat",
-buy:"Buy",sell:"Sell",karat:"Karat",grams:"Grams",kind:"Type",
-pg:"Price/gram",pt:"Price of whole piece",modeG:"I enter price per gram",modeT:"I enter price of the piece/bar",
+buy:"Buy",sell:"Sell",karat:"Karat",grams:"Grams per unit",kind:"Type",
+pg:"Price/gram",pt:"Price of one piece",modeG:"I enter price per gram",modeT:"I enter price of one piece/bar",
 tInc:"Total income",tExp:"Total expenses",tSav:"Total savings",tot:"Total",
 left:"Remaining",avg:"Avg buy price",nowP:"Today's price",unreal:"Current profit/loss",realized:"Realized from sales",noNow:"Enter today's price for this karat",
 nowPrice:"Today's gold price per gram",updatePrice:"Update price",asOf:"as of",
@@ -71,12 +78,15 @@ pw:"Password",pwSet:"Set password",pwChange:"Change password",pwRemove:"Remove p
 backup:"Backup",export:"Show backup text",import:"Restore from text",bkHint:"Copy the text and keep it. To restore, paste it here and press Restore.",
 invalid:"Invalid text",
 mode:"Appearance",light:"Light",dark:"Dark",month:"Month",year:"Year",allM:"All months",allY:"All years",
-rangeTitle:"Custom period total",from:"From",to:"To",cat:"Category",allCats:"All",count:"Entries"},
+rangeTitle:"Custom period total",from:"From",to:"To",cat:"Category",allCats:"All",count:"Entries",
+units:"Units",tg:"Total grams",profit:"Profit",loss:"Loss",autoUpd:"Update price from internet",failed:"Could not get the price. Check your internet.",adj:"Adjust auto price by %",adjHint:"The world price differs from your local market. Add or subtract a percentage.",
+features:"Optional features",f_edit:"Edit entries",f_search:"Search and filter",f_budget:"Monthly budget per category",f_chart:"Chart by category",f_csv:"Export CSV",f_auto:"Auto gold price",
+search:"Search",budget:"Budget",setBudget:"Set budget (EGP)",budgetOf:"This month's budget (EGP)",chartTitle:"Expenses by category (period from Home)",editAmt:"New amount",editDate:"New date (YYYY-MM-DD)"},
 uk:{home:"Головна",inc:"Доходи",exp:"Витрати",sav:"Заощадження",gold:"Золото",set:"Налаштування",
 amount:"Сума",add:"Додати",date:"Дата",note:"Примітка",del:"Видалити",edit:"Змінити",confirmDel:"Видалити?",
 name:"Введіть назву",nameAr:"Назва арабською",nameEn:"Назва англійською",nameUk:"Назва українською",newkarat:"Нова проба",
-buy:"Купівля",sell:"Продаж",karat:"Проба",grams:"Грами",kind:"Тип",
-pg:"Ціна за грам",pt:"Ціна всього виробу",modeG:"Вводжу ціну за грам",modeT:"Вводжу ціну виробу/зливка",
+buy:"Купівля",sell:"Продаж",karat:"Проба",grams:"Грамів в одиниці",kind:"Тип",
+pg:"Ціна за грам",pt:"Ціна одного виробу",modeG:"Вводжу ціну за грам",modeT:"Вводжу ціну одного виробу/зливка",
 tInc:"Всього доходів",tExp:"Всього витрат",tSav:"Всього заощаджень",tot:"Разом",
 left:"Залишок",avg:"Середня ціна купівлі",nowP:"Ціна сьогодні",unreal:"Поточний прибуток/збиток",realized:"Реалізовано від продажу",noNow:"Введіть сьогоднішню ціну для цієї проби",
 nowPrice:"Сьогоднішня ціна золота за грам",updatePrice:"Оновити ціну",asOf:"станом на",
@@ -88,7 +98,10 @@ pw:"Пароль",pwSet:"Встановити пароль",pwChange:"Зміни
 backup:"Резервна копія",export:"Показати текст копії",import:"Відновити з тексту",bkHint:"Скопіюйте текст і збережіть його. Щоб відновити, вставте його сюди й натисніть «Відновити».",
 invalid:"Невірний текст",
 mode:"Вигляд",light:"Світлий",dark:"Темний",month:"Місяць",year:"Рік",allM:"Усі місяці",allY:"Усі роки",
-rangeTitle:"Підсумок за період",from:"Від",to:"До",cat:"Категорія",allCats:"Усі",count:"Записів"}};
+rangeTitle:"Підсумок за період",from:"Від",to:"До",cat:"Категорія",allCats:"Усі",count:"Записів",
+units:"Кількість",tg:"Всього грамів",profit:"Прибуток",loss:"Збиток",autoUpd:"Оновити ціну з інтернету",failed:"Не вдалося отримати ціну. Перевірте інтернет.",adj:"Коригування авто-ціни, %",adjHint:"Світова ціна відрізняється від місцевої. Додайте або відніміть відсоток.",
+features:"Додаткові функції",f_edit:"Редагування записів",f_search:"Пошук і фільтр",f_budget:"Місячний бюджет за категорією",f_chart:"Діаграма за категоріями",f_csv:"Експорт CSV",f_auto:"Автоматична ціна золота",
+search:"Пошук",budget:"Бюджет",setBudget:"Встановити бюджет (EGP)",budgetOf:"Бюджет цього місяця (EGP)",chartTitle:"Витрати за категоріями (період з Головної)",editAmt:"Нова сума",editDate:"Нова дата (РРРР-ММ-ДД)"}};
 
 const DEF={
 cats:[["مشتريات غذائية","Groceries","Продукти"],["أكل من بره","Eating out","Кафе та ресторани"],["ملابس","Clothes","Одяг"],["أدوية","Medicine","Ліки"],["مستلزمات منزلية","Household","Товари для дому"],["مستلزمات طبية","Medical supplies","Медичні товари"],["ترفيه","Entertainment","Розваги"],["فواتير","Bills","Рахунки"]],
@@ -105,8 +118,8 @@ function norm(v,key){
   const f=DEF[key].find(x=>x[0]==v);
   return f?{ar:f[0],en:f[1],uk:f[2]}:{ar:v,en:v,uk:v}}
 
-let D=JSON.parse(localStorage.getItem("d")||"null")||{lang:"ar"};
-D.lang=D.lang||"ar";D.color=D.color||"green";D.mode=D.mode||"light";D.gcur=D.gcur||"EGP";D.now=D.now||{};
+let D=JSON.parse(localStorage.getItem("d")||"null")||{lang:"en"};
+D.lang=D.lang||"en";D.color=D.color||"green";D.mode=D.mode||"light";D.budget=D.budget||{};D.adj=D.adj||0;D.feat=Object.assign({edit:true,search:false,budget:false,chart:false,csv:false,auto:true},D.feat||{});D.gcur=D.gcur||"EGP";D.now=D.now||{};
 ["cats","incs","stypes","kinds"].forEach(k=>{D[k]=D[k]?D[k].map(v=>norm(v,k)):mk(DEF[k])});
 D.karats=D.karats||[24,21,18];
 ["inc","exp","sav","gold"].forEach(k=>D[k]=D[k]||[]);
@@ -121,6 +134,8 @@ const NOW=new Date(),CY=String(NOW.getFullYear()),CM=String(NOW.getMonth()+1).pa
 const H={inc:{y:CY,m:CM},exp:{y:CY,m:CM},sav:{y:CY,m:CM}};
 const R={t:"exp",c:"",from:new Date().toISOString().slice(0,8)+"01",to:new Date().toISOString().slice(0,10)};
 const LISTOF={inc:"incs",exp:"cats",sav:"stypes"};
+const S={q:"",c:""};
+let CC="EGP";
 
 const CU=["EGP","USD","EUR"];
 const t=k=>T[D.lang][k];
@@ -176,6 +191,46 @@ async function convertGold(from,pre){
   CU.forEach(c=>{if(c!=from)document.getElementById(pre+c).value=(egp*R[c]).toFixed(2)})}
 
 function setLang(l){D.lang=l;save();render()}
+function go(k){tab=k;S.q="";S.c="";render()}
+function setQ(v){S.q=v;refreshList()}
+function setSC(v){S.c=v;refreshList()}
+function refreshList(){const e=document.getElementById("lst");if(e)e.innerHTML=listHTML(tab)}
+function setFeat(k,v){D.feat[k]=v;save();render()}
+function setBudget(i){
+  const c=D.cats[i],v=prompt(t("setBudget"),D.budget[c.ar]||"");if(v===null)return;
+  if(+v>0)D.budget[c.ar]=+v;else delete D.budget[c.ar];
+  save();render()}
+function editTx(l,i){
+  const x=D[l][i];
+  const a=prompt(t("editAmt"),x.a);if(a===null)return;
+  const d=prompt(t("editDate"),x.d);if(d===null)return;
+  const n=prompt(t("note"),x.n||"");if(n===null)return;
+  if(+a>0)x.a=+a;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d))x.d=d;
+  x.n=n;save();render()}
+function exportCSV(){
+  const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+  const rows=[["type","date","category","amount","currency","note"]];
+  ["inc","exp","sav"].forEach(l=>D[l].forEach(x=>rows.push([l,x.d,x.c.en,x.a,x.cur,x.n||""])));
+  rows.push([]);
+  rows.push(["op","date","type","karat","grams_per_unit","units","price_per_gram_EGP","price_per_gram_USD","price_per_gram_EUR"]);
+  D.gold.forEach(x=>rows.push([x.op,x.d,x.kind.en,x.k,x.g,x.q||1,x.p.EGP||"",x.p.USD||"",x.p.EUR||""]));
+  const csv=rows.map(r=>r.map(q).join(",")).join("\n");
+  const bk=document.getElementById("bk");if(bk)bk.value=csv;
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="budget.csv";a.click()}catch(e){}}
+
+async function fetchGold(){
+  try{
+    const u=await (await fetch("https://api.gold-api.com/price/XAU")).json();
+    if(!u||!u.price)return false;
+    const R=await getRates(),oz=31.1034768,adj=1+(D.adj||0)/100;
+    D.karats.forEach(k=>{
+      const usd=u.price/oz*k/24*adj,o={d:today(),USD:+usd.toFixed(2)};
+      if(R&&R.USD){o.EGP=+(usd/R.USD).toFixed(2);o.EUR=+(usd/R.USD*R.EUR).toFixed(2)}
+      D.now[k]=o});
+    save();render();return true}
+  catch(e){return false}}
+async function updGold(){if(!(await fetchGold()))alert(t("failed"))}
 function setMode(v){D.mode=v;save();render()}
 function setH(l,k,v){H[l][k]=v;render()}
 function setR(k,v){R[k]=v;if(k=="t")R.c="";render()}
@@ -197,6 +252,7 @@ function editItem(ln,i){
   const n={ar:a.trim()||o.ar,en:b.trim()||o.en,uk:c.trim()||o.uk};
   const [l,f]=MAP[ln];
   D[l].forEach(x=>{const e=x[f];if(e&&e.ar==o.ar&&e.en==o.en&&e.uk==o.uk)x[f]={...n}});
+  if(ln=="cats"&&n.ar!=o.ar&&D.budget[o.ar]!=null){D.budget[n.ar]=D.budget[o.ar];delete D.budget[o.ar]}
   D[ln][i]=n;save();render()}
 function delItem(ln,i){if(confirm(t("confirmDel"))){D[ln].splice(i,1);save();render()}}
 function addKarat(){const n=+prompt(t("newkarat"));if(n&&!D.karats.includes(n)){D.karats.push(n);save();render()}}
@@ -212,10 +268,11 @@ function addTx(l,listName){
 
 function addGold(){
   const g=+val("g");if(!g)return;
+  const q=+val("q")||1;
   const p={};
   CU.forEach(c=>{const v=+val("p"+c);if(v)p[c]=+(pm=="g"?v:v/g).toFixed(4)});
   if(!Object.keys(p).length)return;
-  D.gold.push({op:val("op"),kind:D.kinds[+val("kind")],k:+val("k"),g:g,p:p,d:val("d")});
+  D.gold.push({op:val("op"),kind:D.kinds[+val("kind")],k:+val("k"),g:g,q:q,p:p,d:val("d")});
   save();render()}
 function setNow(){
   const k=+val("nk"),o={d:today()};let any=false;
@@ -224,7 +281,12 @@ function setNow(){
   D.now[k]=o;save();render()}
 
 function del(l,i){D[l].splice(i,1);save();render()}
-function list(l,f){return D[l].map((x,i)=>`<div class="card">${f(x)} <button onclick="del('${l}',${i})">${t("del")}</button></div>`).join("")}
+function listHTML(l){
+  const lst=D[LISTOF[l]],ql=S.q.toLowerCase();
+  return D[l].map((x,i)=>({x:x,i:i}))
+    .filter(({x})=>(!ql||((x.n||"")+" "+nm(x.c)+" "+x.a).toLowerCase().includes(ql))&&(S.c===""||(lst[+S.c]&&x.c.ar==lst[+S.c].ar)))
+    .sort((a,b)=>(b.x.d||"").localeCompare(a.x.d||""))
+    .map(({x,i})=>`<div class="card">${txRow(x)} ${D.feat.edit?`<button onclick="editTx('${l}',${i})">${t("edit")}</button>`:""}<button onclick="del('${l}',${i})">${t("del")}</button></div>`).join("")}
 function exportData(){document.getElementById("bk").value=JSON.stringify(D)}
 function importData(){
   try{const x=JSON.parse(val("bk"));
@@ -249,14 +311,13 @@ function dur(d,now){
 const nowP=(k,c)=>(D.now[k]&&D.now[k][c])||0;
 
 function goldStats(k,c){
-  const r={left:0,kinds:{},bg:0,bc:0,sg:0,sr:0};
+  const r={left:0,kinds:{},bg:0,bc:0,sg:0};
   D.gold.filter(x=>x.k==k).forEach(x=>{
-    const s=x.op=="buy"?1:-1,kn=nm(x.kind);
-    r.left+=s*x.g;r.kinds[kn]=(r.kinds[kn]||0)+s*x.g;
+    const e=x.g*(x.q||1),s=x.op=="buy"?1:-1,kn=nm(x.kind);
+    r.left+=s*e;r.kinds[kn]=(r.kinds[kn]||0)+s*e;
     const p=x.p[c];if(!p)return;
-    if(x.op=="buy"){r.bg+=x.g;r.bc+=x.g*p}else{r.sg+=x.g;r.sr+=x.g*p}});
+    if(x.op=="buy"){r.bg+=e;r.bc+=e*p}else{r.sg+=e}});
   r.avg=r.bg?r.bc/r.bg:0;
-  r.realized=r.sr-r.avg*r.sg;
   const now=nowP(k,c);
   r.unreal=(now&&r.bg)?(r.bg-r.sg)*(now-r.avg):null;
   return r}
@@ -274,10 +335,15 @@ function txForm(l,listName){
 const txRow=x=>`${x.d} | ${nm(x.c)} | ${x.a} ${x.cur} ${x.n||""}`;
 const priceInputs=(pre,mode)=>CU.map(c=>`<input id="${pre}${c}" type="number" step="0.01" inputmode="decimal" placeholder="${t(mode=="g"?"pg":"pt")} ${c}" onchange="convertGold('${c}','${pre}')">`).join("");
 const plCell=v=>v==null?"-":`<span class="${v>=0?"gain":"loss"}">${v.toFixed(2)}</span>`;
+const gainCell=v=>(v==null||v<0)?"-":`<span class="gain">${v.toFixed(2)}</span>`;
+const lossCell=v=>(v==null||v>=0)?"-":`<span class="loss">${(-v).toFixed(2)}</span>`;
 
 function goldTab(){
   const cur=D.gcur;
-  let h=`<div class="card"><b>${t("nowPrice")}</b><br>
+  let h=`<div class="card"><b>${t("tg")}</b><br>`+
+  D.karats.map(k=>`${t("karat")} ${k}: <b>${goldStats(k,cur).left.toFixed(2)} g</b>`).join("<br>")+`</div>
+  <div class="card"><b>${t("nowPrice")}</b><br>
+  <button onclick="updGold()">${t("autoUpd")}</button><br>
   <select id="nk">${optsV(D.karats)}</select>
   ${priceInputs("n","g")}
   <button onclick="setNow()">${t("updatePrice")}</button><br>`+
@@ -287,6 +353,7 @@ function goldTab(){
   <select id="kind">${optsN(D.kinds)}</select>
   <select id="k">${optsV(D.karats)}</select>
   <input id="g" type="number" step="0.01" inputmode="decimal" placeholder="${t("grams")}">
+  <input id="q" type="number" step="1" min="1" inputmode="numeric" placeholder="${t("units")}">
   <select id="pm" onchange="setPM(this.value)"><option value="g" ${pm=="g"?"selected":""}>${t("modeG")}</option><option value="t" ${pm=="t"?"selected":""}>${t("modeT")}</option></select>
   ${priceInputs("p",pm)}
   <input id="d" type="date" value="${today()}">
@@ -298,16 +365,31 @@ function goldTab(){
     return `<div class="card"><b>${t("karat")} ${k}</b><br>${t("left")}: ${g.left.toFixed(2)} g<br>${kinds}<br>
     ${t("avg")}: ${fmt(g.bg?g.avg:null)} ${cur}<br>
     ${t("nowP")}: ${now?now.toFixed(2)+" "+cur:t("noNow")}<br>
-    ${t("unreal")}: ${plCell(g.unreal)}<br>
-    ${t("realized")}: ${g.sg?plCell(g.realized):"-"}</div>`}).join("");
+    ${t("profit")}: ${gainCell(g.unreal)} | ${t("loss")}: ${lossCell(g.unreal)}</div>`}).join("");
   const rows=D.gold.map((x,i)=>({x:x,i:i})).sort((a,b)=>(b.x.d||"").localeCompare(a.x.d||""));
-  h+=`<div class="wrap"><table><tr><th>${t("date")}</th><th>${t("dur")}</th><th></th><th>${t("kind")}</th><th>${t("karat")}</th><th>${t("grams")}</th><th>${t("pg")} ${cur}</th><th>${t("tot")} ${cur}</th><th>${t("valueNow")}</th><th>${t("pl")}</th><th>%</th><th></th></tr>`+
+  h+=`<div class="wrap"><table><tr><th>${t("date")}</th><th>${t("dur")}</th><th></th><th>${t("kind")}</th><th>${t("karat")}</th><th>${t("grams")}</th><th>${t("units")}</th><th>${t("tg")}</th><th>${t("pg")} ${cur}</th><th>${t("tot")} ${cur}</th><th>${t("valueNow")}</th><th>${t("profit")}</th><th>${t("loss")}</th><th>%</th><th></th></tr>`+
   rows.map(({x,i})=>{
-    const p=x.p[cur],tot=p?x.g*p:null,now=nowP(x.k,cur),v=now?x.g*now:null;
+    const q=x.q||1,e=x.g*q,p=x.p[cur],tot=p?e*p:null,now=nowP(x.k,cur),v=now?e*now:null;
     const pl=(x.op=="buy"&&tot&&v)?v-tot:null;
     const pc=pl!=null?pl/tot*100:null;
-    return `<tr><td>${x.d||""}</td><td>${x.op=="buy"?dur(x.d):""}</td><td>${t(x.op)}</td><td>${nm(x.kind)}</td><td>${x.k}</td><td>${x.g}</td><td>${fmt(p||null)}</td><td>${fmt(tot)}</td><td>${x.op=="buy"?fmt(v):"-"}</td><td>${plCell(pl)}</td><td>${pc==null?"-":plCell(pc)}</td><td><button onclick="del('gold',${i})">${t("del")}</button></td></tr>`}).join("")+`</table></div>`;
+    return `<tr><td>${x.d||""}</td><td>${x.op=="buy"?dur(x.d):""}</td><td>${t(x.op)}</td><td>${nm(x.kind)}</td><td>${x.k}</td><td>${x.g}</td><td>${q}</td><td>${e.toFixed(2)}</td><td>${fmt(p||null)}</td><td>${fmt(tot)}</td><td>${x.op=="buy"?fmt(v):"-"}</td><td>${gainCell(pl)}</td><td>${lossCell(pl)}</td><td>${pc==null?"-":plCell(pc)}</td><td><button onclick="del('gold',${i})">${t("del")}</button></td></tr>`}).join("")+`</table></div>`;
   return h}
+
+function txTab(l,listName){
+  let h=txForm(l,listName);
+  if(l=="exp"&&D.feat.budget){
+    const m=today().slice(0,7),rows=D.cats.filter(c=>D.budget[c.ar]).map(c=>{
+      const sp=D.exp.filter(x=>x.cur=="EGP"&&(x.d||"").slice(0,7)==m&&x.c.ar==c.ar).reduce((s,x)=>s+x.a,0),b=D.budget[c.ar];
+      return `<div>${nm(c)}: ${sp.toFixed(0)} / ${b}<div class="bar ${sp>b?"over":""}"><i style="width:${Math.min(100,sp/b*100)}%"></i></div></div>`}).join("");
+    if(rows)h+=`<div class="card"><b>${t("budgetOf")}</b>${rows}</div>`}
+  if(l=="exp"&&D.feat.chart){
+    const s=H.exp,by={};
+    D.exp.filter(x=>x.cur==CC&&inP(x.d,s.y,s.m)).forEach(x=>{const n=nm(x.c);by[n]=(by[n]||0)+x.a});
+    const es=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=es.length?es[0][1]:1;
+    h+=`<div class="card"><b>${t("chartTitle")}</b> <select onchange="CC=this.value;render()">${CU.map(c=>`<option ${c==CC?"selected":""}>${c}</option>`).join("")}</select>`+
+    es.map(([n,v])=>`<div>${n}: ${v.toFixed(2)}<div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join("")+`</div>`}
+  if(D.feat.search)h+=`<div class="card"><input oninput="setQ(this.value)" placeholder="${t("search")}" value="${S.q.replace(/"/g,"&quot;")}"><select onchange="setSC(this.value)"><option value="">${t("allCats")}</option>${D[listName].map((x,i)=>`<option value="${i}" ${S.c===String(i)?"selected":""}>${nm(x)}</option>`).join("")}</select></div>`;
+  return h+`<div id="lst">${listHTML(l)}</div>`}
 
 function homeCard(l){
   const s=H[l];
@@ -333,8 +415,11 @@ function rangeCard(){
 
 function settingsTab(){
   const defs=[["cats","listCats"],["incs","listIncs"],["stypes","listStypes"],["kinds","listKinds"]];
-  let h=`<h3>${t("lists")}</h3>`+defs.map(([ln,lab])=>`<div class="card"><b>${t(lab)}</b> <button onclick="addItem('${ln}')">+</button>`+
-    D[ln].map((x,i)=>`<div><button onclick="mv('${ln}',${i},-1)">▲</button><button onclick="mv('${ln}',${i},1)">▼</button> ${nm(x)} <button onclick="editItem('${ln}',${i})">${t("edit")}</button><button onclick="delItem('${ln}',${i})">${t("del")}</button></div>`).join("")+`</div>`).join("");
+  const fl=["edit","search","budget","chart","csv","auto"];
+  let h=`<div class="card"><b>${t("features")}</b>`+fl.map(k=>`<label><input type="checkbox" ${D.feat[k]?"checked":""} onchange="setFeat('${k}',this.checked)"> ${t("f_"+k)}</label>`).join("")+
+    (D.feat.auto?`<div>${t("adj")}: <input type="number" step="0.1" style="width:90px" value="${D.adj}" onchange="D.adj=+this.value||0;save()"><br>${t("adjHint")}</div>`:"")+`</div>`;
+  h+=`<h3>${t("lists")}</h3>`+defs.map(([ln,lab])=>`<div class="card"><b>${t(lab)}</b> <button onclick="addItem('${ln}')">+</button>`+
+    D[ln].map((x,i)=>`<div><button onclick="mv('${ln}',${i},-1)">▲</button><button onclick="mv('${ln}',${i},1)">▼</button> ${nm(x)} <button onclick="editItem('${ln}',${i})">${t("edit")}</button><button onclick="delItem('${ln}',${i})">${t("del")}</button>${ln=="cats"&&D.feat.budget?` <button onclick="setBudget(${i})">${t("budget")}${D.budget[x.ar]?": "+D.budget[x.ar]:""}</button>`:""}</div>`).join("")+`</div>`).join("");
   h+=`<div class="card"><b>${t("listKarats")}</b> <button onclick="addKarat()">+</button>`+
     D.karats.map((k,i)=>`<div><button onclick="mv('karats',${i},-1)">▲</button><button onclick="mv('karats',${i},1)">▼</button> ${k} <button onclick="editKarat(${i})">${t("edit")}</button><button onclick="delKarat(${i})">${t("del")}</button></div>`).join("")+`</div>`;
   const has=!!localStorage.getItem("pwh");
@@ -344,7 +429,8 @@ function settingsTab(){
   h+=`<div class="card"><b>${t("backup")}</b><br>${t("bkHint")}<br>
   <textarea id="bk"></textarea><br>
   <button onclick="exportData()">${t("export")}</button>
-  <button onclick="importData()">${t("import")}</button></div>`;
+  <button onclick="importData()">${t("import")}</button>
+  ${D.feat.csv?`<button onclick="exportCSV()">${t("f_csv")}</button>`:""}</div>`;
   return h}
 
 function render(){
@@ -360,15 +446,17 @@ function render(){
     document.getElementById("nav").innerHTML="";
     document.getElementById("app").innerHTML=`<div class="card"><b>${t("pwEnter")}</b><br><input id="pw" type="password"><button onclick="tryUnlock()">${t("unlock")}</button></div>`;
     return}
-  document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","set"].map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${t(k)}</button>`).join("");
+  document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","set"].map(k=>`<button class="${k==tab?"on":""}" onclick="go('${k}')">${t(k)}</button>`).join("");
   let h="";
   if(tab=="home"){
     h=`<div class="card">${t("mode")}: <select onchange="setMode(this.value)"><option value="light" ${D.mode=="light"?"selected":""}>${t("light")}</option><option value="dark" ${D.mode=="dark"?"selected":""}>${t("dark")}</option></select></div>`+
     homeCard("inc")+homeCard("exp")+homeCard("sav")+rangeCard()}
-  if(tab=="inc")h=txForm("inc","incs")+list("inc",txRow);
-  if(tab=="exp")h=txForm("exp","cats")+list("exp",txRow);
-  if(tab=="sav")h=txForm("sav","stypes")+list("sav",txRow);
-  if(tab=="gold")h=goldTab();
+  if(tab=="inc")h=txTab("inc","incs");
+  if(tab=="exp")h=txTab("exp","cats");
+  if(tab=="sav")h=txTab("sav","stypes");
+  if(tab=="gold"){
+    h=goldTab();
+    if(D.feat.auto&&Date.now()-(D.autoTs||0)>3600000){D.autoTs=Date.now();save();fetchGold()}}
   if(tab=="set")h=settingsTab();
   document.getElementById("app").innerHTML=h}
 render();

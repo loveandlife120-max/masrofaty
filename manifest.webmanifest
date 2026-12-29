@@ -1,6 +1,6 @@
 {
-  "name": "مصروفاتي",
-  "short_name": "مصروفاتي",
+  "name": "Budget",
+  "short_name": "Budget",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
