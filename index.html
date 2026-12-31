@@ -24,6 +24,13 @@ nav button.on{background:var(--c);color:#fff}
 .gain{color:var(--gain)}.loss{color:var(--loss)}
 textarea{width:95%;height:90px}
 .wrap{overflow-x:auto}
+.sgrid{display:grid;grid-template-columns:60px 1fr;gap:10px;align-items:start}
+.sside{display:flex;flex-direction:column;gap:6px}
+.mi{width:56px;height:56px;font-size:26px;padding:0;margin:0;border-radius:12px}
+.mi.on{background:var(--c);color:#fff}
+.menu{display:flex;flex-wrap:wrap;gap:10px}
+.menu .mi{width:72px;height:72px;font-size:32px}
+.shead{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:18px;margin-bottom:8px}
 details.sec{background:var(--card);border-radius:8px;margin:8px 0;border-top:3px solid var(--c)}
 details.sec>summary{padding:10px;font-weight:bold;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
 details.sec>summary::-webkit-details-marker{display:none}
@@ -46,9 +53,6 @@ td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align
 </head>
 <body>
 <header>
-<select id="langSel" onchange="setLang(this.value)"><option value="en">English</option><option value="ar">عربي</option><option value="uk">Українська</option></select>
-<select id="colSel" onchange="setColor(this.value)"></select>
-<select id="modeSel" onchange="setMode(this.value)"></select>
 <nav id="nav"></nav>
 </header>
 <section id="app"></section>
@@ -81,7 +85,7 @@ zAmount:"مبلغ الزكاة اللي يتخرج",zNone:"مفيش زكاة د�
 zNoPrice:"سجّل سعر اليوم أو حدّثه من الإنترنت عشان تتحسب القيمة",
 zNote:"النسبة 2.5% بعد مرور سنة هجرية (حوالي 354 يوم) على بلوغ النصاب، وبعد خصم الديون والحاجات الأصلية. حلي الزينة المستعمل لا زكاة فيه عند الجمهور وهو المعتمد عند دار الإفتاء المصرية، وعند الحنفية فيه زكاة. اسأل عالمًا لو عندك شك.",
 sortBy:"الترتيب بالتاريخ",newest:"الأحدث أولًا",oldest:"الأقدم أولًا",
-payFrom:"مدفوع من",payNormal:"الدخل (عادي)",fromSav:"من المدخرات:",dep:"إيداع",wd:"سحب",notEnough:"الرصيد في المدخرات دي أقل من المبلغ. أكمل برضه؟",linked:"مرتبط",delLinked:"العملية دي مرتبطة بسحب من المدخرات. هيتحذف الاتنين مع بعض. أكمل؟",balances:"الأرصدة حسب النوع",
+appear:"المظهر واللغة",lang:"اللغة",back:"رجوع",payFrom:"مدفوع من",payNormal:"الدخل (عادي)",fromSav:"من المدخرات:",dep:"إيداع",wd:"سحب",notEnough:"الرصيد في المدخرات دي أقل من المبلغ. أكمل برضه؟",linked:"مرتبط",delLinked:"العملية دي مرتبطة بسحب من المدخرات. هيتحذف الاتنين مع بعض. أكمل؟",balances:"الأرصدة حسب النوع",
 totals:"الإجماليات",addGold:"إضافة عملية دهب",byKarat:"تفاصيل الأعيرة",history:"سجل العمليات",
 saveFile:"حفظ نسخة (ملف)",shareFile:"مشاركة النسخة",openFile:"فتح نسخة",restoreAsk:"هتتضاف العمليات الناقصة من الملف، والموجود على الجهاز ده هيفضل زي ما هو. أكمل؟",mergeDone:"اتضاف {n} عملية"},
 en:{home:"Home",inc:"Income",exp:"Expenses",sav:"Savings",gold:"Gold",set:"Settings",
@@ -111,7 +115,7 @@ zAmount:"Zakat amount to pay",zNone:"No zakat due now",zEst:"Estimate if calcula
 zNoPrice:"Enter today's price or update it from the internet to calculate the value",
 zNote:"Rate 2.5% after one lunar year (about 354 days) since reaching nisab, after debts and basic needs. Worn jewelry: the majority view, followed by Egypt's Dar al-Ifta, is no zakat; the Hanafis differ. Ask a scholar if unsure.",
 sortBy:"Sort by date",newest:"Newest first",oldest:"Oldest first",
-payFrom:"Paid from",payNormal:"Regular money",fromSav:"From savings:",dep:"Deposit",wd:"Withdraw",notEnough:"The balance of this savings type is lower than the amount. Continue anyway?",linked:"linked",delLinked:"This entry is linked to a savings withdrawal. Both will be deleted. Continue?",balances:"Balances by type",
+appear:"Appearance & language",lang:"Language",back:"Back",payFrom:"Paid from",payNormal:"Regular money",fromSav:"From savings:",dep:"Deposit",wd:"Withdraw",notEnough:"The balance of this savings type is lower than the amount. Continue anyway?",linked:"linked",delLinked:"This entry is linked to a savings withdrawal. Both will be deleted. Continue?",balances:"Balances by type",
 totals:"Totals",addGold:"Add gold entry",byKarat:"Details by karat",history:"History",
 saveFile:"Save backup file",shareFile:"Share backup",openFile:"Open backup file",restoreAsk:"Missing entries from the file will be added. Existing data on this device stays. Continue?",mergeDone:"{n} entries added"},
 uk:{home:"Головна",inc:"Доходи",exp:"Витрати",sav:"Заощадження",gold:"Золото",set:"Налаштування",
@@ -141,7 +145,7 @@ zAmount:"Сума закяту до сплати",zNone:"Закят зараз �
 zNoPrice:"Введіть сьогоднішню ціну або оновіть з інтернету, щоб розрахувати вартість",
 zNote:"Ставка 2,5% після одного лунарного року (близько 354 днів) від досягнення нісабу, після віднімання боргів і основних потреб. Прикраси для носіння: за думкою більшості (її дотримується Дар аль-Іфта Єгипту) закят не сплачується; ханафіти мають іншу думку. Якщо сумніваєтесь, запитайте вченого.",
 sortBy:"Сортувати за датою",newest:"Спочатку нові",oldest:"Спочатку старі",
-payFrom:"Оплачено з",payNormal:"Звичайні кошти",fromSav:"Із заощаджень:",dep:"Внесок",wd:"Зняття",notEnough:"Баланс цього типу заощаджень менший за суму. Продовжити?",linked:"пов'язано",delLinked:"Цей запис пов'язано зі зняттям із заощаджень. Обидва буде видалено. Продовжити?",balances:"Баланси за типами",
+appear:"Вигляд і мова",lang:"Мова",back:"Назад",payFrom:"Оплачено з",payNormal:"Звичайні кошти",fromSav:"Із заощаджень:",dep:"Внесок",wd:"Зняття",notEnough:"Баланс цього типу заощаджень менший за суму. Продовжити?",linked:"пов'язано",delLinked:"Цей запис пов'язано зі зняттям із заощаджень. Обидва буде видалено. Продовжити?",balances:"Баланси за типами",
 totals:"Підсумки",addGold:"Додати запис золота",byKarat:"Деталі за пробами",history:"Історія",
 saveFile:"Зберегти файл копії",shareFile:"Поділитися копією",openFile:"Відкрити файл копії",restoreAsk:"Відсутні записи з файлу буде додано. Наявні дані на цьому пристрої залишаться. Продовжити?",mergeDone:"Додано записів: {n}"}};
 
@@ -171,7 +175,7 @@ D.inc.forEach(x=>{x.c=norm(x.c||"أخرى","incs");x.cur=x.cur||"EGP"});
 D.gold.forEach(x=>{
   if(typeof x.p=="number")x.p={EGP:x.p*(x.r||1)};
   x.kind=norm(x.kind||"مصنوعات","kinds");delete x.fee});
-let tab="home",pm="g",unlocked=!localStorage.getItem("pwh");
+let ss="",tab="home",pm="g",unlocked=!localStorage.getItem("pwh");
 const NOW=new Date(),CY=String(NOW.getFullYear()),CM=String(NOW.getMonth()+1).padStart(2,"0");
 const H={inc:{y:CY,m:CM},exp:{y:CY,m:CM},sav:{y:CY,m:CM}};
 const R={t:"exp",c:"",from:new Date().toISOString().slice(0,8)+"01",to:new Date().toISOString().slice(0,10)};
@@ -233,7 +237,8 @@ async function convertGold(from,pre){
   CU.forEach(c=>{if(c!=from)document.getElementById(pre+c).value=(egp*R[c]).toFixed(2)})}
 
 function setLang(l){D.lang=l;save();render()}
-function go(k){tab=k;S.q="";S.c="";render()}
+function go(k){tab=k;ss="";S.q="";S.c="";render()}
+function openSet(k){ss=k;render()}
 function setQ(v){S.q=v;refreshList()}
 function setSC(v){S.c=v;refreshList()}
 function refreshList(){const e=document.getElementById("lst");if(e)e.innerHTML=listHTML(tab)}
@@ -593,41 +598,50 @@ function rangeCard(){
   <div class="big">${t("tot")}: ${sumTxt(R.t,f)}</div>
   <div>${t("count")}: ${n}</div>`,false)}
 
+function setBody(k){
+  if(k=="app"){
+    return `<div><label>${t("lang")}: <select onchange="setLang(this.value)"><option value="en" ${D.lang=="en"?"selected":""}>English</option><option value="ar" ${D.lang=="ar"?"selected":""}>عربي</option><option value="uk" ${D.lang=="uk"?"selected":""}>Українська</option></select></label>
+    <label>${t("color")}: <select onchange="setColor(this.value)">${Object.keys(THEMES).map(c=>`<option value="${c}" ${c==D.color?"selected":""}>${t("c_"+c)}</option>`).join("")}</select></label>
+    <label>${t("mode")}: <select onchange="setMode(this.value)">${["light","dark"].map(m=>`<option value="${m}" ${D.mode==m?"selected":""}>${t(m)}</option>`).join("")}</select></label></div>`}
+  if(k=="feat"){
+    const fl=["edit","search","budget","chart","csv","auto"];
+    return fl.map(f=>`<label><input type="checkbox" ${D.feat[f]?"checked":""} onchange="setFeat('${f}',this.checked)"> ${t("f_"+f)}</label>`).join("")+
+      (D.feat.auto?`<div>${t("adj")}: <input type="number" step="0.1" style="width:90px" value="${D.adj}" onchange="D.adj=+this.value||0;save()"><br>${t("adjHint")}</div>`:"")}
+  if(k=="karats"){
+    return D.karats.map((c,i)=>`<div class="sub"><button onclick="mv('karats',${i},-1)">▲</button><button onclick="mv('karats',${i},1)">▼</button> ${c} <button onclick="editKarat(${i})">${t("edit")}</button><button onclick="delKarat(${i})">${t("del")}</button></div>`).join("")}
+  if(k=="pw"){
+    const has=!!localStorage.getItem("pwh");
+    return `${has?t("pwOn"):t("pwOff")}<br><button onclick="setPw()">${has?t("pwChange"):t("pwSet")}</button>
+    ${has?`<button onclick="removePw()">${t("pwRemove")}</button>`:""}<br>${t("pwWarn")}`}
+  if(k=="bk"){
+    return `<button onclick="saveFile()">${t("saveFile")}</button><button onclick="shareFile()">${t("shareFile")}</button><label class="fbtn">${t("openFile")}<input type="file" accept=".json,.txt,application/json,text/plain" onchange="openFile(this)" hidden></label><br>${t("bkHint")}<br>
+    <textarea id="bk"></textarea><br>
+    <button onclick="exportData()">${t("export")}</button>
+    <button onclick="importData()">${t("import")}</button>
+    ${D.feat.csv?`<button onclick="exportCSV()">${t("f_csv")}</button>`:""}`}
+  return D[k].map((x,i)=>`<div class="sub"><button onclick="mv('${k}',${i},-1)">▲</button><button onclick="mv('${k}',${i},1)">▼</button> ${nm(x)} <button onclick="editItem('${k}',${i})">${t("edit")}</button><button onclick="delItem('${k}',${i})">${t("del")}</button>${k=="cats"&&D.feat.budget?` <button onclick="setBudget(${i})">${t("budget")}${D.budget[x.ar]?": "+D.budget[x.ar]:""}</button>`:""}</div>`).join("")}
+
 function settingsTab(){
-  const defs=[["cats","listCats"],["incs","listIncs"],["stypes","listStypes"],["kinds","listKinds"]];
-  const fl=["edit","search","budget","chart","csv","auto"];
-  const feat=fl.map(k=>`<label><input type="checkbox" ${D.feat[k]?"checked":""} onchange="setFeat('${k}',this.checked)"> ${t("f_"+k)}</label>`).join("")+
-    (D.feat.auto?`<div>${t("adj")}: <input type="number" step="0.1" style="width:90px" value="${D.adj}" onchange="D.adj=+this.value||0;save()"><br>${t("adjHint")}</div>`:"");
-  let h=sec("s_feat",t("features"),feat,false);
-  defs.forEach(([ln,lab])=>{
-    h+=sec("s_"+ln,t(lab),D[ln].map((x,i)=>`<div class="sub"><button onclick="mv('${ln}',${i},-1)">▲</button><button onclick="mv('${ln}',${i},1)">▼</button> ${nm(x)} <button onclick="editItem('${ln}',${i})">${t("edit")}</button><button onclick="delItem('${ln}',${i})">${t("del")}</button>${ln=="cats"&&D.feat.budget?` <button onclick="setBudget(${i})">${t("budget")}${D.budget[x.ar]?": "+D.budget[x.ar]:""}</button>`:""}</div>`).join(""),false,plus(`addItem('${ln}')`))});
-  h+=sec("s_karats",t("listKarats"),D.karats.map((k,i)=>`<div class="sub"><button onclick="mv('karats',${i},-1)">▲</button><button onclick="mv('karats',${i},1)">▼</button> ${k} <button onclick="editKarat(${i})">${t("edit")}</button><button onclick="delKarat(${i})">${t("del")}</button></div>`).join(""),false,plus("addKarat()"));
-  const has=!!localStorage.getItem("pwh");
-  h+=sec("s_pw",t("pw"),`${has?t("pwOn"):t("pwOff")}<br>
-  <button onclick="setPw()">${has?t("pwChange"):t("pwSet")}</button>
-  ${has?`<button onclick="removePw()">${t("pwRemove")}</button>`:""}<br>${t("pwWarn")}`,false);
-  h+=sec("s_bk",t("backup"),`<button onclick="saveFile()">${t("saveFile")}</button><button onclick="shareFile()">${t("shareFile")}</button><label class="fbtn">${t("openFile")}<input type="file" accept=".json,.txt,application/json,text/plain" onchange="openFile(this)" hidden></label><br>${t("bkHint")}<br>
-  <textarea id="bk"></textarea><br>
-  <button onclick="exportData()">${t("export")}</button>
-  <button onclick="importData()">${t("import")}</button>
-  ${D.feat.csv?`<button onclick="exportCSV()">${t("f_csv")}</button>`:""}`,false);
-  return h}
+  const secs=[["app","🎨",t("appear")],["feat","🧩",t("features")],["cats","🛒",t("listCats")],["incs","💰",t("listIncs")],["stypes","🏦",t("listStypes")],["kinds","🥇",t("listKinds")],["karats","🔢",t("listKarats")],["pw","🔒",t("pw")],["bk","💾",t("backup")]];
+  const btn=(s,cls)=>`<button class="mi ${cls}" title="${s[2]}" aria-label="${s[2]}" onclick="openSet('${s[0]}')">${s[1]}</button>`;
+  if(!ss)return `<div class="menu">${secs.map(s=>btn(s,"")).join("")}</div>`;
+  const cur=secs.find(s=>s[0]==ss)||secs[0],arr=D.lang=="ar"?"→":"←";
+  const add=["cats","incs","stypes","kinds"].includes(ss)?`<button onclick="addItem('${ss}')">+</button>`:ss=="karats"?`<button onclick="addKarat()">+</button>`:"";
+  return `<div class="sgrid"><div class="sside">${secs.map(s=>btn(s,s[0]==ss?"on":"")).join("")}</div>
+  <div><div class="shead"><button onclick="openSet('')" title="${t("back")}" aria-label="${t("back")}">${arr}</button><span>${cur[1]} ${cur[2]}</span>${add}</div>${setBody(ss)}</div></div>`}
 
 function render(){
   document.documentElement.lang=D.lang;
   document.documentElement.dir=D.lang=="ar"?"rtl":"ltr";
   document.documentElement.setAttribute("data-mode",D.mode);
-  document.getElementById("langSel").value=D.lang;
   const col=THEMES[D.color]||THEMES.green;
   document.documentElement.style.setProperty("--c",col);
   document.querySelector('meta[name="theme-color"]').setAttribute("content",col);
-  document.getElementById("modeSel").innerHTML=["light","dark"].map(k=>`<option value="${k}" ${D.mode==k?"selected":""}>${t(k)}</option>`).join("");
-  document.getElementById("colSel").innerHTML=Object.keys(THEMES).map(k=>`<option value="${k}" ${k==D.color?"selected":""}>${t("c_"+k)}</option>`).join("");
   if(!unlocked){
     document.getElementById("nav").innerHTML="";
     document.getElementById("app").innerHTML=`<div class="card"><b>${t("pwEnter")}</b><br><input id="pw" type="password"><button onclick="tryUnlock()">${t("unlock")}</button></div>`;
     return}
-  document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","set"].map(k=>`<button class="${k==tab?"on":""}" onclick="go('${k}')">${t(k)}</button>`).join("");
+  document.getElementById("nav").innerHTML=["home","inc","exp","sav","gold","set"].map(k=>`<button class="${k==tab?"on":""}" onclick="go('${k}')" ${k=="set"?`title="${t("set")}" aria-label="${t("set")}"`:""}>${k=="set"?"⚙":t(k)}</button>`).join("");
   let h="";
   if(tab=="home"){
     h=homeCard("inc")+homeCard("exp")+homeCard("sav")+rangeCard()}
